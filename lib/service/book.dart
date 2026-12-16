@@ -10,7 +10,6 @@ import 'package:anx_reader/models/book.dart';
 import 'package:anx_reader/models/current_reading_state.dart';
 import 'package:anx_reader/page/home_page.dart';
 import 'package:anx_reader/page/iap_page.dart';
-import 'package:anx_reader/providers/ai_chat.dart';
 import 'package:anx_reader/providers/chapter_content_bridge.dart';
 import 'package:anx_reader/providers/current_reading.dart';
 import 'package:anx_reader/providers/sync.dart';
@@ -27,8 +26,10 @@ import 'package:anx_reader/utils/import_book.dart';
 import 'package:anx_reader/utils/log/common.dart';
 import 'package:anx_reader/utils/toast/common.dart';
 import 'package:anx_reader/utils/webView/gererate_url.dart';
+import 'package:anx_reader/utils/webView/webview_console_message.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
 
@@ -450,7 +451,6 @@ Future<void> pushToReadingPage(
       return;
     }
   }
-  ref.read(aiChatProvider.notifier).clear();
   final initialThemes = await themeDao.selectThemes();
   ref.read(currentReadingProvider.notifier).start(
         CurrentReadingState(
@@ -511,9 +511,9 @@ Future<void> saveBook(
 
   final newBookName =
       '${effectiveTitle.length > 20 ? effectiveTitle.substring(0, 20) : effectiveTitle}-${DateTime.now().millisecondsSinceEpoch}'
-          // Strip characters that some WebDAV servers (e.g. Jianguoyun) reject (#989)
-          .replaceAll(RegExp(r'[<>:"/\\|?*#%&@$^+=\[\]{}`~;!]'), '_')
-          .replaceAll(RegExp(r'[\x00-\x1F\x7F]'), '')
+          .replaceAll(RegExp(r'[<>:"/\\|?*]'), '_')
+          .replaceAll('\n', '')
+          .replaceAll('\r', '')
           .trim();
 
   final extension = file.path.split('.').last;
@@ -566,15 +566,14 @@ Future<void> getBookMetadata(
   String bookUrl = "http://127.0.0.1:${Server().port}/$serverFileName";
   AnxLog.info("import start: book url: $bookUrl");
 
-  final importUrl = generateUrl(
-    bookUrl,
-    cfi,
-    importing: true,
-  );
-
   AnxHeadlessWebView webview = AnxHeadlessWebView(
     webViewEnvironment: webViewEnvironment,
-    initialUrl: importUrl,
+    initialUrlRequest: URLRequest(
+        url: WebUri(generateUrl(
+      bookUrl,
+      cfi,
+      importing: true,
+    ))),
     onLoadStop: (controller, url) async {
       controller.addJavaScriptHandler(
           handlerName: 'onMetadata',
@@ -603,15 +602,16 @@ Future<void> getBookMetadata(
               provideBook: book,
             );
             ref?.read(bookListProvider.notifier).refresh();
+            // return;
           });
     },
-    onConsoleMessage: (controller, message, {required isError}) {
-      if (isError) {
+    onConsoleMessage: (controller, consoleMessage) {
+      if (consoleMessage.messageLevel == ConsoleMessageLevel.ERROR) {
         headlessInAppWebView?.dispose();
         headlessInAppWebView = null;
-        throw Exception('Webview: $message');
+        throw Exception('Webview: ${consoleMessage.message}');
       }
-      AnxLog.info('Webview: $message');
+      webviewConsoleMessage(controller, consoleMessage);
     },
   );
 

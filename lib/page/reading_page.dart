@@ -4,31 +4,20 @@ import 'dart:math' as math;
 import 'package:anx_reader/config/shared_preference_provider.dart';
 import 'package:anx_reader/dao/reading_time.dart';
 import 'package:anx_reader/dao/theme.dart';
-import 'package:anx_reader/enums/ai_panel_position.dart';
-import 'package:anx_reader/enums/ai_chat_display_mode.dart';
 import 'package:anx_reader/enums/sync_direction.dart';
 import 'package:anx_reader/enums/sync_trigger.dart';
 import 'package:anx_reader/l10n/generated/L10n.dart';
 import 'package:anx_reader/main.dart';
-import 'package:anx_reader/utils/platform_utils.dart';
-import 'package:anx_reader/models/ai_quick_prompt_chip.dart';
 import 'package:anx_reader/models/book.dart';
 import 'package:anx_reader/models/read_theme.dart';
 import 'package:anx_reader/page/book_detail.dart';
 import 'package:anx_reader/page/book_player/epub_player.dart';
 import 'package:anx_reader/providers/sync.dart';
-import 'package:anx_reader/service/ai/index.dart';
-import 'package:anx_reader/service/ai/prompt_generate.dart';
 import 'package:anx_reader/utils/env_var.dart';
 import 'package:anx_reader/utils/toast/common.dart';
 import 'package:anx_reader/utils/ui/status_bar.dart';
-import 'package:anx_reader/widgets/ai/ai_chat_stream.dart';
-import 'package:anx_reader/widgets/ai/ai_stream.dart';
-import 'package:anx_reader/widgets/reading_page/notes_widget.dart';
 import 'package:anx_reader/models/reading_time.dart';
 import 'package:anx_reader/widgets/reading_page/progress_widget.dart';
-import 'package:anx_reader/widgets/reading_page/tts_fab.dart';
-import 'package:anx_reader/widgets/reading_page/tts_widget.dart';
 import 'package:anx_reader/widgets/reading_page/style_widget.dart';
 import 'package:anx_reader/widgets/reading_page/toc_widget.dart';
 import 'package:anx_reader/widgets/common/axis_flex.dart';
@@ -39,7 +28,7 @@ import 'package:flutter/services.dart';
 // show debugPrint, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:iconsx_plus/iconsx_plus.dart';
+import 'package:icons_plus/icons_plus.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -76,13 +65,6 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   Timer? _awakeTimer;
   bool bottomBarOffstage = true;
   late String heroTag;
-  Widget? _aiChat;
-  final aiChatKey = GlobalKey<AiChatStreamState>();
-  static const double _aiChatMinWidth = 240;
-  late double _aiChatWidth;
-  static const double _aiChatMinHeight = 200;
-  late double _aiChatHeight;
-  bool _isResizingAiChat = false;
   bool bookmarkExists = false;
 
   late final FocusNode _readerFocusNode;
@@ -92,11 +74,6 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   @override
   void initState() {
     _readerFocusNode = FocusNode(debugLabel: 'reading_page_focus');
-    HardwareKeyboard.instance.addHandler(_globalReaderKeyHandler);
-
-    // Initialize AI panel sizes from persistent storage
-    _aiChatWidth = Prefs().aiPanelWidth;
-    _aiChatHeight = Prefs().aiPanelHeight;
 
     if (widget.book.isDeleted) {
       Navigator.pop(context);
@@ -117,7 +94,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
     // _volumeKeyBoard = VolumeKeyBoard.instance;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        requestReaderFocus();
+        _requestReaderFocus();
         // _attachVolumeKeyListener();
       }
     });
@@ -150,36 +127,22 @@ class ReadingPageState extends ConsumerState<ReadingPage>
       startedAt: _sessionStart,
     );
     _sessionStart = null;
-    audioHandler.stop();
     // if (_volumeKeyListenerAttached) {
     //   unawaited(_volumeKeyBoard.removeListener());
     // }
-    HardwareKeyboard.instance.removeHandler(_globalReaderKeyHandler);
     _readerFocusNode.dispose();
     super.dispose();
   }
 
-  void requestReaderFocus() {
-    if (!bottomBarOffstage) return;
-    // Always re-claim focus after overlays (selection menu / note field).
-    _readerFocusNode.requestFocus();
+  void _requestReaderFocus() {
+    if (bottomBarOffstage && !_readerFocusNode.hasFocus) {
+      _readerFocusNode.requestFocus();
+    }
   }
-
-  /// Public entry for overlays (note field, search) that need the keyboard.
-  void releaseReaderFocusForChrome() => _releaseReaderFocus();
 
   void _releaseReaderFocus() {
     if (_readerFocusNode.hasFocus) {
       _readerFocusNode.unfocus();
-    }
-    // Linux CEF keeps an internal "browser focused" flag and will eat keys
-    // (TOC search, Write Idea, etc.). Blur the document and clear CEF focus.
-    if (AnxPlatform.isLinux) {
-      final c = epubPlayerKey.currentState?.webViewController;
-      c?.execute(
-        "try { document.activeElement && document.activeElement.blur(); } catch (_) {}",
-      );
-      c?.setBrowserFocus(false);
     }
   }
 
@@ -209,32 +172,8 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   //   }
   // }
 
-  bool _isEditingText() {
-    final focus = FocusManager.instance.primaryFocus;
-    final ctx = focus?.context;
-    if (ctx == null) return false;
-    return ctx.findAncestorWidgetOfExactType<EditableText>() != null;
-  }
-
-  /// CEF steals GTK focus after clicks into the reader, so Flutter [Focus]
-  /// page-turn shortcuts stop after the first key. Handle them globally while
-  /// chrome is hidden, but never when a text field is focused (search, etc.).
-  bool _globalReaderKeyHandler(KeyEvent event) {
-    // Only needed on Linux CEF; other desktops keep focus on the Flutter view.
-    if (!AnxPlatform.isLinux) return false;
-    if (!mounted || !bottomBarOffstage) return false;
-    if (_isEditingText()) return false;
-    // When Flutter still has focus, the Focus widget handles keys.
-    if (_readerFocusNode.hasFocus) return false;
-    if (event is! KeyDownEvent) return false;
-    final result =
-        _handleReaderKeyEvent(_readerFocusNode, event, requireFocus: false);
-    return result == KeyEventResult.handled;
-  }
-
-  KeyEventResult _handleReaderKeyEvent(FocusNode node, KeyEvent event,
-      {bool requireFocus = true}) {
-    if (requireFocus && !_readerFocusNode.hasFocus) {
+  KeyEventResult _handleReaderKeyEvent(FocusNode node, KeyEvent event) {
+    if (!_readerFocusNode.hasFocus) {
       return KeyEventResult.ignored;
     }
 
@@ -248,7 +187,6 @@ class ReadingPageState extends ConsumerState<ReadingPage>
         logicalKey == LogicalKeyboardKey.arrowDown ||
         logicalKey == LogicalKeyboardKey.pageDown ||
         logicalKey == LogicalKeyboardKey.space) {
-      // Clear any active text selection so keys turn pages instead of panning (#966).
       epubPlayerKey.currentState?.nextPage();
       return KeyEventResult.handled;
     }
@@ -370,7 +308,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
       if (Prefs().hideStatusBar) {
         hideStatusBar();
       }
-      requestReaderFocus();
+      _requestReaderFocus();
     });
   }
 
@@ -385,12 +323,6 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   Future<void> tocHandler() async {
     hideBottomBar();
     _scaffoldKey.currentState?.openDrawer();
-  }
-
-  void noteHandler() {
-    setState(() {
-      _currentPage = ReadingNotes(book: _book);
-    });
   }
 
   void progressHandler() {
@@ -418,327 +350,8 @@ class ReadingPageState extends ConsumerState<ReadingPage>
     });
   }
 
-  Future<void> ttsHandler() async {
-    setState(() {
-      _currentPage = TtsWidget(
-        epubPlayerKey: epubPlayerKey,
-      );
-    });
-  }
-
-  double _aiChatMaxWidth(BuildContext context) {
-    final totalWidth = MediaQuery.of(context).size.width;
-    final maxByPercentage = totalWidth * 0.65;
-    final maxByRemaining = totalWidth - 320;
-    final maxWidth = math.min(maxByPercentage, maxByRemaining);
-    return math.max(_aiChatMinWidth, maxWidth);
-  }
-
-  double _aiChatMaxHeight(BuildContext context) {
-    final totalHeight = MediaQuery.of(context).size.height;
-    final maxByPercentage = totalHeight * 0.60;
-    final maxByRemaining = totalHeight - 320;
-    final maxHeight = math.min(maxByPercentage, maxByRemaining);
-    return math.max(_aiChatMinHeight, maxHeight);
-  }
-
-  void _beginAiChatResize(double globalDx) {
-    setState(() {
-      _isResizingAiChat = true;
-    });
-  }
-
-  void _applyAiChatResizeDelta(double delta, BuildContext context) {
-    final maxWidth = _aiChatMaxWidth(context);
-    final updated =
-        (_aiChatWidth - delta).clamp(_aiChatMinWidth, maxWidth).toDouble();
-    if (updated != _aiChatWidth) {
-      setState(() {
-        _aiChatWidth = updated;
-      });
-    }
-  }
-
-  void _endAiChatResize() {
-    if (_isResizingAiChat) {
-      setState(() {
-        _isResizingAiChat = false;
-      });
-      // Save the panel sizes to persistent storage
-      Prefs().aiPanelWidth = _aiChatWidth;
-      Prefs().aiPanelHeight = _aiChatHeight;
-    }
-  }
-
-  void _beginAiChatResizeVertical(double globalDy) {
-    setState(() {
-      _isResizingAiChat = true;
-    });
-  }
-
-  void _applyAiChatResizeDeltaVertical(double delta, BuildContext context) {
-    final maxHeight = _aiChatMaxHeight(context);
-    final updated =
-        (_aiChatHeight - delta).clamp(_aiChatMinHeight, maxHeight).toDouble();
-    if (updated != _aiChatHeight) {
-      setState(() {
-        _aiChatHeight = updated;
-      });
-    }
-  }
-
-  Future<void> onLoadEnd() async {
-    if (Prefs().autoSummaryPreviousContent) {
-      final delayLevel = Prefs().autoSummaryDelayLevel;
-      final now = DateTime.now();
-
-      if (delayLevel > 0) {
-        final lastTimestamp = Prefs().getLastAutoSummaryTimestamp(_book.id);
-        if (lastTimestamp != null) {
-          bool shouldTrigger;
-          switch (delayLevel) {
-            case 1: // 30 minutes
-              shouldTrigger = now.difference(lastTimestamp).inMinutes >= 30;
-              break;
-            case 2: // 3 hours
-              shouldTrigger = now.difference(lastTimestamp).inHours >= 3;
-              break;
-            case 3: // Next day (cross midnight)
-              shouldTrigger = now.year != lastTimestamp.year ||
-                  now.month != lastTimestamp.month ||
-                  now.day != lastTimestamp.day;
-              break;
-            case 4: // 3 days
-              shouldTrigger = now.difference(lastTimestamp).inDays >= 3;
-              break;
-            case 5: // 1 week
-              shouldTrigger = now.difference(lastTimestamp).inDays >= 7;
-              break;
-            default:
-              shouldTrigger = true;
-          }
-          if (!shouldTrigger) return;
-        }
-      }
-
-      Prefs().setLastAutoSummaryTimestamp(_book.id, now);
-
-      final previousContent =
-          await epubPlayerKey.currentState!.previousContent(2000);
-      final prompt = generatePromptSummaryThePreviousContent(previousContent);
-      SmartDialog.show(
-        builder: (context) => AlertDialog(
-          title: Text(L10n.of(context).readingPageSummaryPreviousContent),
-          content: AiStream(
-            prompt: prompt,
-          ),
-        ),
-        onDismiss: () {
-          cancelActiveAiRequest();
-        },
-      );
-    }
-  }
-
-  List<Widget> _buildAiChatTrailing(BuildContext context) {
-    return [
-      IconButton(
-        onPressed: () {
-          setState(() {
-            Prefs().aiPanelPosition =
-                Prefs().aiPanelPosition == AiPanelPositionEnum.right
-                    ? AiPanelPositionEnum.bottom
-                    : AiPanelPositionEnum.right;
-            // Rebuild the _aiChat widget to update the button
-            _rebuildAiChat();
-          });
-        },
-        icon: Icon(
-          Prefs().aiPanelPosition == AiPanelPositionEnum.right
-              ? Icons.arrow_downward
-              : Icons.arrow_forward,
-        ),
-        tooltip: Prefs().aiPanelPosition == AiPanelPositionEnum.right
-            ? L10n.of(context).aiShowAtBottom
-            : L10n.of(context).aiShowAtRight,
-      ),
-      IconButton(
-        onPressed: () {
-          setState(() {
-            _aiChat = null;
-          });
-        },
-        icon: const Icon(Icons.close),
-      ),
-    ];
-  }
-
-  void _rebuildAiChat() {
-    if (_aiChat == null) return;
-    final maxWidth = _aiChatMaxWidth(context);
-    final maxHeight = _aiChatMaxHeight(context);
-    _aiChatWidth = _aiChatWidth.clamp(_aiChatMinWidth, maxWidth);
-    _aiChatHeight = _aiChatHeight.clamp(_aiChatMinHeight, maxHeight);
-    _aiChat = Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: AiChatStream(
-            key: aiChatKey,
-            initialMessage: null,
-            sendImmediate: false,
-            quickPromptChips: _getAiQuickPromptChips(),
-            trailing: _buildAiChatTrailing(context),
-          ),
-        ),
-      ],
-    );
-  }
-
-  List<AiQuickPromptChip> _getAiQuickPromptChips() {
-    return [
-      AiQuickPromptChip(
-        icon: EvaIcons.book,
-        label: L10n.of(context).settingsAiPromptSummaryTheChapter,
-        prompt: generatePromptSummaryTheChapter().buildString(),
-      ),
-      AiQuickPromptChip(
-        icon: Icons.menu_book_rounded,
-        label: L10n.of(context).settingsAiPromptSummaryTheBook,
-        prompt: generatePromptSummaryTheBook().buildString(),
-      ),
-      AiQuickPromptChip(
-        icon: Icons.account_tree_outlined,
-        label: L10n.of(context).settingsAiPromptMindmap,
-        prompt: generatePromptMindmap().buildString(),
-      ),
-      // User custom prompts (enabled only)
-      ...Prefs()
-          .userPrompts
-          .where((p) => p.enabled)
-          .map((userPrompt) => AiQuickPromptChip(
-                icon: Icons.person_outline,
-                label: userPrompt.name,
-                prompt: userPrompt.content,
-              )),
-    ];
-  }
-
-  Future<void> showAiChat({
-    String? content,
-    bool sendImmediate = false,
-  }) async {
-    List<AiQuickPromptChip> quickPrompts = _getAiQuickPromptChips();
-
-    // Determine display mode
-    final displayMode = Prefs().aiChatDisplayMode;
-    final screenWidth = MediaQuery.of(navigatorKey.currentContext!).size.width;
-
-    bool shouldShowAsPopup = false;
-
-    switch (displayMode) {
-      case AiChatDisplayMode.adaptive:
-        // Show as popup if width < 600
-        shouldShowAsPopup = screenWidth < 600;
-        break;
-      case AiChatDisplayMode.popup:
-        // Always show as popup
-        shouldShowAsPopup = true;
-        break;
-      case AiChatDisplayMode.split:
-        // Always show as split screen
-        shouldShowAsPopup = false;
-        break;
-    }
-
-    if (shouldShowAsPopup) {
-      showModalBottomSheet(
-          context: navigatorKey.currentContext!,
-          isScrollControlled: true,
-          showDragHandle: false,
-          clipBehavior: Clip.hardEdge,
-          builder: (context) => PointerInterceptor(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: MediaQuery.of(context).size.height * 0.8,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
-                    child: AiChatStream(
-                      key: aiChatKey,
-                      initialMessage: content,
-                      sendImmediate: sendImmediate,
-                      quickPromptChips: quickPrompts,
-                    ),
-                  ),
-                ),
-              ));
-    } else {
-      setState(() {
-        final maxWidth = _aiChatMaxWidth(navigatorKey.currentContext!);
-        final maxHeight = _aiChatMaxHeight(navigatorKey.currentContext!);
-        _aiChatWidth = _aiChatWidth.clamp(_aiChatMinWidth, maxWidth);
-        _aiChatHeight = _aiChatHeight.clamp(_aiChatMinHeight, maxHeight);
-        _aiChat = Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: AiChatStream(
-                key: aiChatKey,
-                initialMessage: content,
-                sendImmediate: sendImmediate,
-                quickPromptChips: quickPrompts,
-                trailing: _buildAiChatTrailing(navigatorKey.currentContext!),
-              ),
-            ),
-          ],
-        );
-      });
-    }
-  }
-
-  void updateState() {
-    if (mounted) {
-      setState(() {
-        bookmarkExists = epubPlayerKey.currentState!.bookmarkExists;
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    var aiButton = IconButton(
-      tooltip: L10n.of(context).aiChat,
-      icon: const Icon(Icons.auto_awesome),
-      onPressed: () async {
-        // Determine if should show as split based on display mode
-        final displayMode = Prefs().aiChatDisplayMode;
-        final screenWidth = MediaQuery.of(context).size.width;
-
-        bool shouldShowAsSplit = false;
-        switch (displayMode) {
-          case AiChatDisplayMode.adaptive:
-            shouldShowAsSplit = screenWidth >= 600;
-            break;
-          case AiChatDisplayMode.split:
-            shouldShowAsSplit = true;
-            break;
-          case AiChatDisplayMode.popup:
-            shouldShowAsSplit = false;
-            break;
-        }
-
-        if (shouldShowAsSplit && _aiChat != null) {
-          setState(() {
-            _aiChat = null;
-          });
-          return;
-        }
-
-        showOrHideAppBarAndBottomBar(false);
-        showAiChat();
-      },
-    );
     Offstage controller = Offstage(
       offstage: bottomBarOffstage,
       child: PointerInterceptor(
@@ -768,7 +381,6 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                     },
                   ),
                   actions: [
-                    if (EnvVar.enableAIFeature) aiButton,
                     IconButton(
                       icon: const Icon(Icons.copy),
                       tooltip: L10n.of(context).readingPageCopyChapterContent,
@@ -845,10 +457,6 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                                       onPressed: tocHandler,
                                     ),
                                     IconButton(
-                                      icon: const Icon(EvaIcons.edit),
-                                      onPressed: noteHandler,
-                                    ),
-                                    IconButton(
                                       icon: const Icon(Icons.data_usage),
                                       onPressed: progressHandler,
                                     ),
@@ -857,10 +465,6 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                                       onPressed: () {
                                         styleHandler(setState);
                                       },
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(EvaIcons.headphones),
-                                      onPressed: ttsHandler,
                                     ),
                                   ],
                                 ),
@@ -912,9 +516,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
               body: Stack(
                 children: [
                   AxisFlex(
-                    axis: Prefs().aiPanelPosition == AiPanelPositionEnum.right
-                        ? Axis.horizontal
-                        : Axis.vertical,
+                    axis: Axis.vertical,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
@@ -942,120 +544,14 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                                   initialThemes: widget.initialThemes,
                                   updateParent: updateState,
                                 ),
-                                if (_isResizingAiChat)
-                                  SizedBox.expand(
-                                    child: Container(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .surface
-                                          .withAlpha(1),
-                                    ),
-                                  ),
                               ],
                             ),
                           ),
                         ),
                       ),
-                      if (_aiChat != null)
-                        GestureDetector(
-                          behavior: HitTestBehavior.translucent,
-                          onHorizontalDragStart: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.right
-                              ? (details) {
-                                  _beginAiChatResize(details.globalPosition.dx);
-                                }
-                              : null,
-                          onHorizontalDragUpdate: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.right
-                              ? (details) {
-                                  _applyAiChatResizeDelta(
-                                    details.delta.dx,
-                                    context,
-                                  );
-                                }
-                              : null,
-                          onHorizontalDragEnd: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.right
-                              ? (_) {
-                                  _endAiChatResize();
-                                }
-                              : null,
-                          onHorizontalDragCancel: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.right
-                              ? () {
-                                  _endAiChatResize();
-                                }
-                              : null,
-                          onVerticalDragStart: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.bottom
-                              ? (details) {
-                                  _beginAiChatResizeVertical(
-                                      details.globalPosition.dy);
-                                }
-                              : null,
-                          onVerticalDragUpdate: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.bottom
-                              ? (details) {
-                                  _applyAiChatResizeDeltaVertical(
-                                    details.delta.dy,
-                                    context,
-                                  );
-                                }
-                              : null,
-                          onVerticalDragEnd: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.bottom
-                              ? (_) {
-                                  _endAiChatResize();
-                                }
-                              : null,
-                          onVerticalDragCancel: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.bottom
-                              ? () {
-                                  _endAiChatResize();
-                                }
-                              : null,
-                          child: MouseRegion(
-                            cursor: Prefs().aiPanelPosition ==
-                                    AiPanelPositionEnum.right
-                                ? SystemMouseCursors.resizeColumn
-                                : SystemMouseCursors.resizeRow,
-                            child: Prefs().aiPanelPosition ==
-                                    AiPanelPositionEnum.right
-                                ? VerticalDivider(
-                                    width: 2,
-                                    thickness: 1,
-                                  )
-                                : Divider(
-                                    height: 2,
-                                    thickness: 1,
-                                  ),
-                          ),
-                        ),
-                      if (_aiChat != null)
-                        SizedBox(
-                          key: const ValueKey('ai-chat-panel'),
-                          width: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.right
-                              ? _aiChatWidth
-                              : null,
-                          height: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.bottom
-                              ? _aiChatHeight
-                              : null,
-                          child: _aiChat,
-                        )
                     ],
                   ),
                   controller,
-                  // TTS floating action button: always in the tree when toolbar
-                  // is hidden; TtsFab handles its own show/hide internally so
-                  // its State (expanded flag) is never destroyed mid-session.
-                  if (bottomBarOffstage)
-                    const Positioned(
-                      right: 16,
-                      bottom: 24,
-                      child: TtsFab(),
-                    ),
                 ],
               ),
             ),

@@ -238,16 +238,6 @@ class _AppearanceSettingState extends State<AppearanceSetting> {
         SettingsSection(
           title: Text(L10n.of(context).settingsAppearanceBottomNavigatorShow),
           tiles: [
-            if (EnvVar.enableAIFeature)
-              SettingsTile.switchTile(
-                title: Text(L10n.of(context).navBarAI),
-                initialValue: Prefs().bottomNavigatorShowAI,
-                onToggle: (bool value) {
-                  setState(() {
-                    Prefs().bottomNavigatorShowAI = value;
-                  });
-                },
-              ),
             SettingsTile.switchTile(
               title: Text(L10n.of(context).navBarStatistics),
               initialValue: Prefs().bottomNavigatorShowStatistics,

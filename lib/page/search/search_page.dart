@@ -3,11 +3,9 @@ import 'dart:async';
 
 import 'package:anx_reader/config/shared_preference_provider.dart';
 import 'package:anx_reader/models/book.dart';
-import 'package:anx_reader/models/search_note_group.dart';
 import 'package:anx_reader/providers/search.dart';
 import 'package:anx_reader/service/book.dart';
 import 'package:anx_reader/utils/error_handler.dart';
-import 'package:anx_reader/widgets/book_notes/book_note_tile.dart';
 import 'package:anx_reader/widgets/bookshelf/book_item.dart';
 import 'package:anx_reader/widgets/common/container/filled_container.dart';
 import 'package:flutter/material.dart';
@@ -116,10 +114,6 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       title: L10n.of(context).books,
                       empty: result.books.isEmpty,
                       child: _SearchBookResult(books: result.books)),
-                  _SearchResult(
-                      title: L10n.of(context).notes,
-                      empty: result.noteGroups.isEmpty,
-                      child: _SearchNoteResult(group: result.noteGroups)),
                 ],
               ),
             ),
@@ -208,49 +202,5 @@ class _SearchBookResult extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 8),
       ),
     );
-  }
-}
-
-class _SearchNoteResult extends ConsumerWidget {
-  const _SearchNoteResult({required this.group});
-
-  final List<SearchNoteGroup> group;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Column(spacing: 18, children: [
-      ...group.map((item) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.book.title,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              SizedBox(height: 4),
-              FilledContainer(
-                  radius: 16,
-                  color: Theme.of(context).scaffoldBackgroundColor,
-                  child: Column(
-                    children: [
-                      ...item.notes.map(
-                        (note) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: BookNoteTile(
-                            backgroundColor:
-                                Theme.of(context).scaffoldBackgroundColor,
-                            note: note,
-                            margin: EdgeInsets.zero,
-                            onTap: () {
-                              pushToReadingPage(ref, context, item.book,
-                                  cfi: note.cfi);
-                            },
-                          ),
-                        ),
-                      ),
-                    ],
-                  )),
-            ],
-          ))
-    ]);
   }
 }

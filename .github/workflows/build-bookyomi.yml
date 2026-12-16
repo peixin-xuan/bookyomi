@@ -1,0 +1,60 @@
+name: Build Bookyomi APK (self-use)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.35.3'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: gradle
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Generate code and localizations
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          flutter gen-l10n
+
+      - name: Generate temporary signing key
+        run: |
+          keytool -genkey -v -keystore android/app/keystore.jks \
+            -keyalg RSA -keysize 2048 -validity 3650 \
+            -alias bookyomi -storepass bookyomi123 -keypass bookyomi123 \
+            -dname "CN=Bookyomi, OU=SelfUse, O=Personal, L=NA, S=NA, C=CN"
+          echo "storePassword=bookyomi123" > android/key.properties
+          echo "keyPassword=bookyomi123" >> android/key.properties
+          echo "keyAlias=bookyomi" >> android/key.properties
+          echo "storeFile=keystore.jks" >> android/key.properties
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Prepare artifact
+        run: |
+          cd build/app/outputs/flutter-apk
+          mv app-release.apk Bookyomi-v1.0-universal.apk
+          ls -lh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: bookyomi-apk
+          path: build/app/outputs/flutter-apk/Bookyomi-v1.0-universal.apk
+          retention-days: 1
+          if-no-files-found: error

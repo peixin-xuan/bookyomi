@@ -1,10 +1,8 @@
 import 'package:anx_reader/config/shared_preference_provider.dart';
 import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/page/settings_page/ai.dart';
 import 'package:anx_reader/page/settings_page/advanced.dart';
 import 'package:anx_reader/page/settings_page/appearance.dart';
 import 'package:anx_reader/page/settings_page/developer/developer_options_page.dart';
-import 'package:anx_reader/page/settings_page/narrate.dart';
 import 'package:anx_reader/page/settings_page/reading.dart';
 import 'package:anx_reader/page/settings_page/settings_page.dart';
 import 'package:anx_reader/page/settings_page/storege.dart';
@@ -14,7 +12,7 @@ import 'package:anx_reader/utils/env_var.dart';
 import 'package:anx_reader/widgets/settings/about.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:iconsx_plus/iconsx_plus.dart';
+import 'package:icons_plus/icons_plus.dart';
 
 class MoreSettings extends StatelessWidget {
   const MoreSettings({super.key});
@@ -102,15 +100,6 @@ class _SubMoreSettingsState extends State<SubMoreSettings> {
                 ],
               },
               {
-                "title": L10n.of(context).settingsNarrate,
-                "icon": EvaIcons.headphones,
-                "sections": const NarrateSettings(),
-                "subtitles": [
-                  L10n.of(context).settingsNarrateVoice,
-                  L10n.of(context).settingsNarrateVoiceModel,
-                ],
-              },
-              {
                 "title": L10n.of(context).settingsTranslate,
                 "icon": Icons.translate_outlined,
                 "sections": const TranslateSetting(),
@@ -118,16 +107,6 @@ class _SubMoreSettingsState extends State<SubMoreSettings> {
                   L10n.of(context).settingsTranslate,
                 ],
               },
-              if (EnvVar.enableAIFeature)
-                {
-                  "title": L10n.of(context).settingsAi,
-                  "icon": Icons.auto_awesome,
-                  "sections": const AISettings(),
-                  "subtitles": [
-                    L10n.of(context).settingsAiServices,
-                    L10n.of(context).settingsAiPrompt,
-                  ],
-                },
               {
                 "title": L10n.of(context).storage,
                 "icon": Icons.storage_outlined,
@@ -146,7 +125,6 @@ class _SubMoreSettingsState extends State<SubMoreSettings> {
                   L10n.of(context).settingsAdvancedLog,
                   L10n.of(context).duplicateFile,
                   L10n.of(context).settingsAdvancedJavascript,
-                  L10n.of(context).settingsAdvancedNetwork,
                 ],
               },
             ];

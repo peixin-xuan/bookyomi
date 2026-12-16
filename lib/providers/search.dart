@@ -1,5 +1,4 @@
 import 'package:anx_reader/dao/search_repository.dart';
-import 'package:anx_reader/models/search_note_group.dart';
 import 'package:anx_reader/models/search_result_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,19 +17,5 @@ final searchResultProvider =
   if (trimmed.isEmpty) {
     return SearchResultData.empty;
   }
-
-  final result = await repository.search(trimmed);
-  final noteGroups = result.noteGroups
-      .map(
-        (entry) => SearchNoteGroup(
-          book: entry.book,
-          notes: entry.notes,
-        ),
-      )
-      .toList(growable: false);
-
-  return SearchResultData(
-    books: result.books,
-    noteGroups: noteGroups,
-  );
+  return await repository.search(trimmed);
 });

@@ -96,30 +96,18 @@ class _BookOpenedFolderState extends ConsumerState<BookOpenedFolder> {
                 ),
               ],
             )
-          : InkWell(
-              onTap: () {
+          : TextButton(
+              onPressed: () {
                 setState(() {
                   isEditingName = true;
                 });
               },
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      currentGroupName,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(
-                    Icons.edit_outlined,
-                    size: 18,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ],
+              child: Text(
+                currentGroupName,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
       content: SizedBox(

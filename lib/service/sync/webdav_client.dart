@@ -6,8 +6,6 @@ import 'package:anx_reader/utils/get_path/get_temp_dir.dart';
 import 'package:anx_reader/utils/log/common.dart';
 import 'package:anx_reader/utils/platform_utils.dart';
 import 'package:dio/dio.dart';
-import 'package:dio/io.dart';
-import 'package:anx_reader/config/shared_preference_provider.dart';
 import 'package:webdav_client/webdav_client.dart';
 
 class WebdavClient extends SyncClientBase {
@@ -39,19 +37,6 @@ class WebdavClient extends SyncClientBase {
         'Content-Type': 'application/octet-stream'
       })
       ..setConnectTimeout(8000);
-
-    // Apply opt-in custom CA / self-signed trust to the WebDAV Dio client.
-    // HttpOverrides covers most HttpClient usage; set adapter explicitly too.
-    if (Prefs().trustUserCertificates) {
-      _client.c.httpClientAdapter = IOHttpClientAdapter(
-        createHttpClient: () {
-          final client = io.HttpClient();
-          client.badCertificateCallback =
-              (io.X509Certificate cert, String host, int port) => true;
-          return client;
-        },
-      );
-    }
   }
 
   @override
@@ -87,7 +72,7 @@ class WebdavClient extends SyncClientBase {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       localTestFile = io.File('${tempDir.path}/webdav_test_$timestamp.txt');
 
-      final testContent = 'Anx Reader WebDAV Test\n'
+      final testContent = 'Bookyomi WebDAV Test\n'
           'Test Time: ${DateTime.now()}\n'
           'Platform: ${AnxPlatform.type.name}\n'
           'Timestamp: $timestamp\n';

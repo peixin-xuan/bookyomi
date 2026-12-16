@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:core';
 
-import 'package:anx_reader/enums/ai_prompts.dart';
 import 'package:anx_reader/enums/bgimg_alignment.dart';
 import 'package:anx_reader/enums/bgimg_type.dart';
 import 'package:anx_reader/enums/bookshelf_folder_style.dart';
@@ -16,33 +15,25 @@ import 'package:anx_reader/enums/sync_protocol.dart';
 import 'package:anx_reader/enums/translation_mode.dart';
 import 'package:anx_reader/enums/writing_mode.dart';
 import 'package:anx_reader/enums/text_alignment.dart';
-import 'package:anx_reader/enums/ai_panel_position.dart';
-import 'package:anx_reader/enums/ai_chat_display_mode.dart';
-import 'package:anx_reader/enums/search_display_mode.dart';
-import 'package:anx_reader/service/search/search_engine.dart';
 import 'package:anx_reader/enums/bgimg_fit.dart';
 import 'package:anx_reader/enums/code_highlight_theme.dart';
 import 'package:anx_reader/l10n/generated/L10n.dart';
 import 'package:anx_reader/main.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:anx_reader/models/bgimg.dart';
 import 'package:anx_reader/models/book_style.dart';
 import 'package:anx_reader/models/chapter_split_presets.dart';
 import 'package:anx_reader/models/chapter_split_rule.dart';
 import 'package:anx_reader/models/font_model.dart';
-import 'package:anx_reader/models/book_notes_state.dart';
 import 'package:anx_reader/models/read_theme.dart';
 import 'package:anx_reader/models/reading_info.dart';
 import 'package:anx_reader/models/reading_rules.dart';
-import 'package:anx_reader/models/user_prompt.dart';
 import 'package:anx_reader/widgets/statistic/dashboard_tiles/dashboard_tile_registry.dart';
 import 'package:anx_reader/models/window_info.dart';
-import 'package:anx_reader/service/ai/tools/ai_tool_registry.dart';
 import 'package:anx_reader/service/translate/index.dart';
 import 'package:anx_reader/utils/get_current_language_code.dart';
 import 'package:anx_reader/utils/log/common.dart';
 import 'package:anx_reader/widgets/reading_page/style_widget.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String prefsBackupVersionKey = '__prefsBackupVersion';
@@ -560,15 +551,6 @@ class Prefs extends ChangeNotifier {
 
   set eInkMode(bool status) {
     prefs.setBool('eInkMode', status);
-    // E-ink refreshes poorly with motion; force open-book Hero off.
-    if (status) {
-      prefs.setBool('openBookAnimation', false);
-    }
-    SmartDialog.config.custom = SmartConfigCustom(
-      maskColor: Colors.black.withAlpha(35),
-      useAnimation: !status,
-      animationType: SmartAnimationType.centerFade_otherSlide,
-    );
     notifyListeners();
   }
 
@@ -891,55 +873,6 @@ class Prefs extends ChangeNotifier {
     }
   }
 
-  void saveAiPrompt(AiPrompts identifier, String prompt) {
-    prefs.setString('aiPrompt_${identifier.name}', prompt);
-    notifyListeners();
-  }
-
-  String getAiPrompt(AiPrompts identifier) {
-    String? aiPrompt = prefs.getString('aiPrompt_${identifier.name}');
-    if (aiPrompt == null) {
-      return identifier.getPrompt();
-    }
-    return aiPrompt;
-  }
-
-  void deleteAiPrompt(AiPrompts identifier) {
-    prefs.remove('aiPrompt_${identifier.name}');
-    notifyListeners();
-  }
-
-  List<String> get enabledAiToolIds {
-    final stored = prefs.getStringList(_enabledAiToolsKey);
-    if (stored == null) {
-      return AiToolRegistry.defaultEnabledToolIds();
-    }
-    if (stored.isEmpty) {
-      return const [];
-    }
-    final sanitized = AiToolRegistry.sanitizeIds(stored);
-    if (sanitized.isEmpty && stored.isNotEmpty) {
-      return AiToolRegistry.defaultEnabledToolIds();
-    }
-    return sanitized;
-  }
-
-  set enabledAiToolIds(List<String> ids) {
-    prefs.setStringList(
-      _enabledAiToolsKey,
-      AiToolRegistry.sanitizeIds(ids),
-    );
-    notifyListeners();
-  }
-
-  bool isAiToolEnabled(String id) {
-    return enabledAiToolIds.contains(id);
-  }
-
-  void resetEnabledAiTools() {
-    prefs.remove(_enabledAiToolsKey);
-    notifyListeners();
-  }
 
   bool shouldShowHint(HintKey key) {
     return prefs.getBool('hint_${key.code}') ?? true;
@@ -966,25 +899,6 @@ class Prefs extends ChangeNotifier {
     return prefs.getBool('autoSummaryPreviousContent') ?? false;
   }
 
-  set autoSummaryDelayLevel(int level) {
-    prefs.setInt('autoSummaryDelayLevel', level.clamp(0, 5));
-    notifyListeners();
-  }
-
-  int get autoSummaryDelayLevel {
-    return prefs.getInt('autoSummaryDelayLevel') ?? 0;
-  }
-
-  DateTime? getLastAutoSummaryTimestamp(int bookId) {
-    final str = prefs.getString('lastAutoSummaryTimestamp_$bookId');
-    if (str == null) return null;
-    return DateTime.tryParse(str);
-  }
-
-  void setLastAutoSummaryTimestamp(int bookId, DateTime time) {
-    prefs.setString('lastAutoSummaryTimestamp_$bookId', time.toIso8601String());
-  }
-
   set autoAdjustReadingTheme(bool status) {
     prefs.setBool('autoAdjustReadingTheme', status);
     notifyListeners();
@@ -994,27 +908,6 @@ class Prefs extends ChangeNotifier {
     return prefs.getBool('autoAdjustReadingTheme') ?? false;
   }
 
-  // User prompts - simple read/write methods
-  List<UserPrompt> get userPrompts {
-    final jsonString = prefs.getString(_userPromptsKey);
-    if (jsonString == null || jsonString.isEmpty) return [];
-
-    try {
-      final List<dynamic> jsonList = jsonDecode(jsonString);
-      return jsonList
-          .map((json) => UserPrompt.fromJson(json as Map<String, dynamic>))
-          .toList();
-    } catch (e) {
-      AnxLog.severe('Error loading user prompts: $e');
-      return [];
-    }
-  }
-
-  set userPrompts(List<UserPrompt> prompts) {
-    final jsonList = prompts.map((p) => p.toJson()).toList();
-    prefs.setString(_userPromptsKey, jsonEncode(jsonList));
-    notifyListeners();
-  }
 
   set maxAiCacheCount(int count) {
     prefs.setInt('maxAiCacheCount', count);
@@ -1521,54 +1414,6 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// When true, HttpClient/Dio accept certificates that fail default verification
-  /// (needed on Android so user-installed / custom CAs work with Dart TLS).
-  /// Default remains secure (false).
-  bool get trustUserCertificates {
-    return prefs.getBool('trustUserCertificates') ?? false;
-  }
-
-  set trustUserCertificates(bool enabled) {
-    prefs.setBool('trustUserCertificates', enabled);
-    notifyListeners();
-  }
-
-  bool get httpProxyEnabled {
-    return prefs.getBool('httpProxyEnabled') ?? false;
-  }
-
-  set httpProxyEnabled(bool enabled) {
-    prefs.setBool('httpProxyEnabled', enabled);
-    notifyListeners();
-  }
-
-  String get httpProxyHost {
-    return prefs.getString('httpProxyHost') ?? '';
-  }
-
-  set httpProxyHost(String host) {
-    prefs.setString('httpProxyHost', host);
-    notifyListeners();
-  }
-
-  int get httpProxyPort {
-    return prefs.getInt('httpProxyPort') ?? 7890;
-  }
-
-  set httpProxyPort(int port) {
-    prefs.setInt('httpProxyPort', port);
-    notifyListeners();
-  }
-
-  String get httpProxyTestUrl {
-    return prefs.getString('httpProxyTestUrl') ?? 'https://google.com';
-  }
-
-  set httpProxyTestUrl(String url) {
-    prefs.setString('httpProxyTestUrl', url);
-    notifyListeners();
-  }
-
   String? get lastAppVersion {
     return prefs.getString('lastAppVersion');
   }
@@ -1660,15 +1505,6 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
   }
 
-  AiPanelPositionEnum get aiPanelPosition {
-    return AiPanelPositionEnum.fromCode(
-        prefs.getString('aiPanelPosition') ?? 'right');
-  }
-
-  set aiPanelPosition(AiPanelPositionEnum position) {
-    prefs.setString('aiPanelPosition', position.code);
-    notifyListeners();
-  }
 
   CodeHighlightThemeEnum get codeHighlightTheme {
     return CodeHighlightThemeEnum.fromCode(
@@ -1680,101 +1516,6 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
   }
 
-  // AI chat display mode configuration
-  AiChatDisplayMode get aiChatDisplayMode {
-    return AiChatDisplayMode.fromCode(
-        prefs.getString('aiChatDisplayMode') ?? 'adaptive');
-  }
-
-  set aiChatDisplayMode(AiChatDisplayMode mode) {
-    prefs.setString('aiChatDisplayMode', mode.code);
-    notifyListeners();
-  }
-
-  // AI panel width (for split mode)
-  double get aiPanelWidth {
-    return prefs.getDouble('aiPanelWidth') ?? 300;
-  }
-
-  set aiPanelWidth(double width) {
-    prefs.setDouble('aiPanelWidth', width);
-    notifyListeners();
-  }
-
-  // AI panel height (for split mode)
-  double get aiPanelHeight {
-    return prefs.getDouble('aiPanelHeight') ?? 300;
-  }
-
-  set aiPanelHeight(double height) {
-    prefs.setDouble('aiPanelHeight', height);
-    notifyListeners();
-  }
-
-  // Search engine settings
-  static const String _searchEnginesKey = 'searchEngines';
-  static const String _selectedSearchEngineIdKey = 'selectedSearchEngineId';
-
-  SearchDisplayMode get searchDisplayMode {
-    return SearchDisplayMode.fromCode(
-        prefs.getString('searchDisplayMode') ?? 'popup');
-  }
-
-  set searchDisplayMode(SearchDisplayMode mode) {
-    prefs.setString('searchDisplayMode', mode.code);
-    notifyListeners();
-  }
-
-  String get selectedSearchEngineId {
-    return prefs.getString(_selectedSearchEngineIdKey) ?? 'bing';
-  }
-
-  set selectedSearchEngineId(String id) {
-    prefs.setString(_selectedSearchEngineIdKey, id);
-    notifyListeners();
-  }
-
-  SearchEngine get selectedSearchEngine {
-    final id = selectedSearchEngineId;
-    return allSearchEngines.firstWhere(
-      (e) => e.id == id,
-      orElse: () => SearchEngine.builtinEngines.first,
-    );
-  }
-
-  List<SearchEngine> get customSearchEngines {
-    final raw = prefs.getString(_searchEnginesKey);
-    if (raw == null || raw.isEmpty) return const [];
-    try {
-      return SearchEngine.decodeList(raw);
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  set customSearchEngines(List<SearchEngine> engines) {
-    prefs.setString(_searchEnginesKey, SearchEngine.encodeList(engines));
-    notifyListeners();
-  }
-
-  List<SearchEngine> get allSearchEngines {
-    return [...SearchEngine.builtinEngines, ...customSearchEngines];
-  }
-
-  void addCustomSearchEngine(SearchEngine engine) {
-    final engines = List<SearchEngine>.from(customSearchEngines);
-    engines.add(engine);
-    customSearchEngines = engines;
-  }
-
-  void deleteCustomSearchEngine(String id) {
-    final engines =
-        customSearchEngines.where((e) => e.id != id).toList(growable: false);
-    customSearchEngines = engines;
-    if (selectedSearchEngineId == id) {
-      selectedSearchEngineId = SearchEngine.builtinEngines.first.id;
-    }
-  }
 }
 
 ReadingInfoEnum _decodeReadingInfoEnum(
