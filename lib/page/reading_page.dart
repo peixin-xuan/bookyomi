@@ -350,6 +350,18 @@ class ReadingPageState extends ConsumerState<ReadingPage>
     });
   }
 
+  Future<void> onLoadEnd() async {
+    // AI auto-summary removed in Bookyomi.
+  }
+
+  void updateState() {
+    if (mounted) {
+      setState(() {
+        bookmarkExists = epubPlayerKey.currentState!.bookmarkExists;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     Offstage controller = Offstage(

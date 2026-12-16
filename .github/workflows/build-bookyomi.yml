@@ -56,5 +56,5 @@ jobs:
         with:
           name: bookyomi-apk
           path: build/app/outputs/flutter-apk/Bookyomi-v1.0-universal.apk
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error

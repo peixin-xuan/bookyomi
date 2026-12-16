@@ -1236,58 +1236,6 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
   }
 
-  NotesSortField get notesViewSortFieldPref {
-    final stored = prefs.getString('notesViewSortField');
-    return NotesSortField.values.firstWhere(
-      (field) => field.name == stored,
-      orElse: () => NotesSortField.cfi,
-    );
-  }
-
-  set notesViewSortFieldPref(NotesSortField field) {
-    prefs.setString('notesViewSortField', field.name);
-    notifyListeners();
-  }
-
-  SortDirection get notesViewSortDirectionPref {
-    final stored = prefs.getString('notesViewSortDirection');
-    return SortDirection.values.firstWhere(
-      (dir) => dir.name == stored,
-      orElse: () => SortDirection.asc,
-    );
-  }
-
-  set notesViewSortDirectionPref(SortDirection direction) {
-    prefs.setString('notesViewSortDirection', direction.name);
-    notifyListeners();
-  }
-
-  NotesSortField get notesExportSortFieldPref {
-    final stored = prefs.getString('notesExportSortField');
-    return NotesSortField.values.firstWhere(
-      (field) => field.name == stored,
-      orElse: () => NotesSortField.cfi,
-    );
-  }
-
-  set notesExportSortFieldPref(NotesSortField field) {
-    prefs.setString('notesExportSortField', field.name);
-    notifyListeners();
-  }
-
-  SortDirection get notesExportSortDirectionPref {
-    final stored = prefs.getString('notesExportSortDirection');
-    return SortDirection.values.firstWhere(
-      (dir) => dir.name == stored,
-      orElse: () => SortDirection.asc,
-    );
-  }
-
-  set notesExportSortDirectionPref(SortDirection direction) {
-    prefs.setString('notesExportSortDirection', direction.name);
-    notifyListeners();
-  }
-
   ExcerptShareTemplateEnum get excerptShareTemplate {
     return ExcerptShareTemplateEnum.values.firstWhere(
       (element) => element.name == prefs.getString('excerptShareTemplate'),
