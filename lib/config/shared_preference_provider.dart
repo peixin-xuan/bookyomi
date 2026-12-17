@@ -68,6 +68,11 @@ class Prefs extends ChangeNotifier {
   Future<void> initPrefs() async {
     prefs = await SharedPreferences.getInstance();
     saveBeginDate();
+    // Bookyomi: 阅读背景默认跟随 App 深浅模式（一次性迁移，用户后续可手动改回）
+    if ((prefs.getBool('themeFollowMigrated') ?? false) == false) {
+      prefs.setBool('autoAdjustReadingTheme', true);
+      prefs.setBool('themeFollowMigrated', true);
+    }
     notifyListeners();
   }
 
@@ -912,7 +917,7 @@ class Prefs extends ChangeNotifier {
   }
 
   bool get autoAdjustReadingTheme {
-    return prefs.getBool('autoAdjustReadingTheme') ?? false;
+    return prefs.getBool('autoAdjustReadingTheme') ?? true;
   }
 
 
