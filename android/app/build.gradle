@@ -70,7 +70,10 @@ android {
         release {
             // signingConfig signingConfigs.debug
             signingConfig signingConfigs.release
-
+            // Bookyomi: keep class names intact so the launcher Activity in
+            // AndroidManifest.xml can always be resolved at runtime.
+            minifyEnabled false
+            shrinkResources false
         }
     }
 
