@@ -10,7 +10,6 @@ import 'package:anx_reader/page/home_page/settings_page.dart';
 import 'package:anx_reader/page/home_page/statistics_page.dart';
 import 'package:anx_reader/service/receive_file/receive_share.dart';
 import 'package:anx_reader/service/vibration_service.dart';
-import 'package:anx_reader/utils/check_update.dart';
 import 'package:anx_reader/utils/env_var.dart';
 import 'package:anx_reader/utils/get_path/get_temp_dir.dart';
 import 'package:anx_reader/utils/load_default_font.dart';
@@ -104,7 +103,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       ref.read(iapProvider.future);
     }
     AnxToast.init(context);
-    checkUpdate(false);
+    // Bookyomi: 自用版移除在线更新检查
     InitializationCheck.check();
     if (Prefs().webdavStatus) {
       await Sync().init();
@@ -257,36 +256,30 @@ class _HomePageState extends ConsumerState<HomePage> {
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(500),
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(32),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-                  child: Container(
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surfaceContainer
-                          .withAlpha(123),
-                      borderRadius: BorderRadius.circular(32),
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: 0.5,
-                      ),
-                    ),
-                    child: BottomNavigationBar(
-                      selectedFontSize: 12,
-                      enableFeedback: true,
-                      type: BottomNavigationBarType.fixed,
-                      landscapeLayout:
-                          BottomNavigationBarLandscapeLayout.linear,
-                      currentIndex: currentIndex,
-                      onTap: (int index) => onBottomTap(index, false),
-                      items: bottomBarItems,
-                      backgroundColor: Colors.transparent,
-                      elevation: 0,
-                      // height: 64,
-                    ),
+              // Bookyomi: 移除毛玻璃（BackdropFilter），改用不透明底栏降低 GPU 负担
+              child: Container(
+                height: 64,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outline,
+                    width: 0.5,
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(32),
+                  child: BottomNavigationBar(
+                    selectedFontSize: 12,
+                    enableFeedback: true,
+                    type: BottomNavigationBarType.fixed,
+                    landscapeLayout: BottomNavigationBarLandscapeLayout.linear,
+                    currentIndex: currentIndex,
+                    onTap: (int index) => onBottomTap(index, false),
+                    items: bottomBarItems,
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    // height: 64,
                   ),
                 ),
               ),
