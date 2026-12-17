@@ -104,17 +104,7 @@ class _AppearanceSettingState extends State<AppearanceSetting> {
                   onPressed: (context) {
                     showLanguagePickerDialog(context);
                   }),
-              SettingsTile.switchTile(
-                title:
-                    Text(L10n.of(context).settingsAppearanceOpenBookAnimation),
-                leading: const Icon(Icons.animation),
-                initialValue: Prefs().openBookAnimation,
-                onToggle: (bool value) {
-                  setState(() {
-                    Prefs().openBookAnimation = value;
-                  });
-                },
-              ),
+              // Bookyomi: 移除书籍打开动画及其开关（低端设备更流畅）
               SettingsTile.switchTile(
                 title: Text(L10n.of(context).settingsAdvancedAutoHideBottomBar),
                 leading: const Icon(Icons.vertical_align_bottom),
