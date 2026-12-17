@@ -34,20 +34,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               GestureDetector(
                 onTap: () {},
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 60, 0, 20),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Container(
-                      constraints: const BoxConstraints(maxWidth: 500),
-                      child: Text(
-                        'Anx',
-                        style: TextStyle(
-                          fontSize: 130,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-                    ),
+                  padding: const EdgeInsets.fromLTRB(0, 36, 0, 12),
+                  child: Image.asset(
+                    'assets/icon/bookyomi-mi.png',
+                    width: 84,
+                    height: 84,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ),
