@@ -54,7 +54,8 @@ android {
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion 35
         versionCode flutterVersionCode.toInteger()
-        versionName flutterVersionName
+        // Bookyomi: 安装界面显示 1.0 personal；versionCode 保持 6321 以便覆盖安装
+        versionName "1.0 personal"
     }
 
     signingConfigs {
