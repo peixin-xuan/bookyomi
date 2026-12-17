@@ -34,12 +34,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               GestureDetector(
                 onTap: () {},
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 36, 0, 12),
+                  // Bookyomi: 下移图标，避开挖孔屏顶部区域
+                  padding: const EdgeInsets.fromLTRB(0, 56, 0, 12),
                   child: Image.asset(
                     'assets/icon/bookyomi-mi.png',
                     width: 84,
                     height: 84,
-                    color: Theme.of(context).colorScheme.primary,
+                    // Bookyomi: 黑色（浅色模式）/ 白色（深色模式），保证两种主题都清晰
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),
