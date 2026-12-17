@@ -6,14 +6,11 @@ import 'package:anx_reader/main.dart';
 import 'package:anx_reader/page/settings_page/developer/developer_options_page.dart';
 import 'package:anx_reader/utils/env_var.dart';
 import 'package:anx_reader/utils/toast/common.dart';
-import 'package:anx_reader/widgets/settings/link_icon.dart';
 import 'package:anx_reader/utils/check_update.dart';
-import 'package:anx_reader/widgets/settings/show_donate_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:icons_plus/icons_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class About extends StatefulWidget {
@@ -116,7 +113,7 @@ Future<void> openAboutDialog() async {
                       'assets/icon/bookyomi-mi.png',
                       width: 56,
                       height: 56,
-                      color: Theme.of(context).colorScheme.primary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -134,13 +131,6 @@ Future<void> openAboutDialog() async {
                   ListTile(
                       title: Text(L10n.of(context).aboutCheckForUpdates),
                       onTap: () => checkUpdate(true)),
-                if (EnvVar.enableDonation)
-                  ListTile(
-                    title: Text(L10n.of(context).appDonate),
-                    onTap: () {
-                      showDonateDialog(context);
-                    },
-                  ),
                 ListTile(
                   title: Text(L10n.of(context).appLicense),
                   onTap: () {
@@ -179,15 +169,6 @@ Future<void> openAboutDialog() async {
                     );
                   },
                 ),
-                ListTile(
-                  title: Text(L10n.of(context).aboutHelp),
-                  onTap: () async {
-                    launchUrl(
-                      Uri.parse('https://anx.anxcye.com/docs'),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
-                ),
                 const Divider(),
                 if (EnvVar.showBeian) ...[
                   GestureDetector(
@@ -199,56 +180,7 @@ Future<void> openAboutDialog() async {
                   ),
                   const Divider(),
                 ],
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      linkIcon(
-                          icon: Icon(
-                            IonIcons.earth,
-                            color: Theme.of(context).colorScheme.secondary,
-                          ),
-                          url: 'https://anx.anxcye.com',
-                          mode: LaunchMode.externalApplication),
-                      linkIcon(
-                          icon: Icon(
-                            IonIcons.logo_github,
-                            color: Theme.of(context).colorScheme.secondary,
-                          ),
-                          url: 'https://github.com/Anxcye/anx-reader',
-                          mode: LaunchMode.externalApplication),
-                      if (EnvVar.showTelegramLink)
-                        linkIcon(
-                            icon: Icon(
-                              Icons.telegram,
-                              color: Theme.of(context).colorScheme.secondary,
-                            ),
-                            url: 'https://t.me/AnxReader',
-                            mode: LaunchMode.externalApplication),
-                      linkIcon(
-                          icon: Image.asset(
-                            'assets/images/xiaohongshu.png',
-                            color: Theme.of(context).colorScheme.secondary,
-                          ),
-                          url:
-                              'https://www.xiaohongshu.com/user/profile/5d403f3e00000000100151ff',
-                          mode: LaunchMode.externalApplication),
-                      linkIcon(
-                          icon: Padding(
-                            padding: const EdgeInsets.all(4.0),
-                            child: Image.asset(
-                              'assets/images/qq.png',
-                              color: Theme.of(context).colorScheme.secondary,
-                            ),
-                          ),
-                          // qq group url is so crazy
-                          url:
-                              'http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=8BYItJOMz4RCQJoHAAei7FV-nGB0iT8O&authKey=MD6a7gI%2FENiMr32rQRTLx2BpzTaa1wO9Qfmhx9ETcaLS%2FdcOFeptvVH9FWfvUpL2&noverify=0&group_code=1042905699',
-                          mode: LaunchMode.externalApplication),
-                    ],
-                  ),
-                ),
+                // Bookyomi: 自用版移除社交链接、捐赠、帮助文档入口
               ],
             ),
           ),
