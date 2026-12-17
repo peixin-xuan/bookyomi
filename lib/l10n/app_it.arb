@@ -489,7 +489,7 @@
   "replacementFailedContent": "La validazione del database è fallita dopo la sostituzione, automaticamente recuperato alla versione precedente. I tuoi dati sono al sicuro.",
   "syncUnknownError": "Errore di Sincronizzazione",
   "onboardingWelcomeTitle": "Benvenuto in Bookyomi",
-  "onboardingWelcomeBody": "Un potente lettore di e-book con integrazione AI e capacità di sincronizzazione multipiattaforma.",
+  "onboardingWelcomeBody": "Un lettore di e-book semplice e facile da usare con sincronizzazione multipiattaforma.",
   "onboardingAppearanceTitle": "Personalizza la Tua Esperienza",
   "onboardingAppearanceBody": "Scegli la tua lingua preferita, i colori del tema e la modalità e-ink per la migliore esperienza di lettura. Puoi configurare più opzioni di visualizzazione in Impostazioni → Aspetto.",
   "onboardingSyncTitle": "Sincronizzazione Multipiattaforma",
