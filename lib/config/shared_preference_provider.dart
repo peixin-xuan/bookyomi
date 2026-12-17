@@ -211,8 +211,15 @@ class Prefs extends ChangeNotifier {
 
   BookStyle get bookStyle {
     String? bookStyleJson = prefs.getString('readStyle');
-    if (bookStyleJson == null) return BookStyle();
-    return BookStyle.fromJson(bookStyleJson);
+    BookStyle style =
+        bookStyleJson == null ? BookStyle() : BookStyle.fromJson(bookStyleJson);
+    // One-time migration: Bookyomi defaults to 2-character first-line indent
+    // for Chinese reading. Only applied once, so a user's later choice sticks.
+    if ((prefs.getBool('indentV2Migrated') ?? false) == false) {
+      if (style.indent <= 0) style.indent = 2;
+      prefs.setBool('indentV2Migrated', true);
+    }
+    return style;
   }
 
   void removeBookStyle() {
