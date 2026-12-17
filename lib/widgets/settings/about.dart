@@ -12,9 +12,7 @@ import 'package:anx_reader/widgets/settings/show_donate_dialog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:icons_plus/icons_plus.dart';
-import 'package:pubspec_parse/pubspec_parse.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class About extends StatefulWidget {
@@ -92,9 +90,8 @@ void _openDeveloperOptionsPage() {
 }
 
 Future<void> openAboutDialog() async {
-  final pubspecContent = await rootBundle.loadString('pubspec.yaml');
-  final pubspec = Pubspec.parse(pubspecContent);
-  final version = pubspec.version.toString();
+  // Bookyomi personal build: fixed personal version string in UI.
+  final version = '1.0 personal';
 
   showDialog(
     context: navigatorKey.currentContext!,
@@ -114,13 +111,11 @@ Future<void> openAboutDialog() async {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(0, 0, 0, 5),
                   child: Center(
-                    child: Text(
-                      'Anx',
-                      style: TextStyle(
-                        fontSize: 50,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
+                    child: Image.asset(
+                      'assets/icon/bookyomi-mi.png',
+                      width: 56,
+                      height: 56,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
@@ -150,7 +145,7 @@ Future<void> openAboutDialog() async {
                   onTap: () {
                     showLicensePage(
                       context: context,
-                      applicationName: 'Anx',
+                      applicationName: 'Bookyomi',
                       applicationVersion: version,
                     );
                   },
