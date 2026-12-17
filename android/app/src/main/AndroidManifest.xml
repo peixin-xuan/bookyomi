@@ -36,7 +36,7 @@
 
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.anxcye.anx_reader.MainActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:exported="true"
             android:hardwareAccelerated="true"
