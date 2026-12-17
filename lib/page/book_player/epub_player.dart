@@ -71,8 +71,7 @@ class EpubPlayer extends ConsumerStatefulWidget {
   ConsumerState<EpubPlayer> createState() => EpubPlayerState();
 }
 
-class EpubPlayerState extends ConsumerState<EpubPlayer>
-    with TickerProviderStateMixin {
+class EpubPlayerState extends ConsumerState<EpubPlayer> {
   late InAppWebViewController webViewController;
   String cfi = '';
   double percentage = 0.0;
@@ -80,8 +79,6 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
   String chapterHref = '';
   int chapterCurrentPage = 0;
   int chapterTotalPages = 0;
-  AnimationController? _animationController;
-  Animation<double>? _animation;
   bool showHistory = false;
   bool canGoBack = false;
   bool canGoForward = false;
@@ -763,17 +760,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
     book = widget.book;
     getThemeColor();
 
-    if (Prefs().openBookAnimation) {
-      _animationController = AnimationController(
-        duration: const Duration(milliseconds: 600),
-        vsync: this,
-      );
-      _animation =
-          Tween<double>(begin: 1.0, end: 0.0).animate(_animationController!);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _animationController!.forward();
-      });
-    }
+    // Bookyomi: 移除打开书籍动画（封面淡出），降低低端设备负担
     super.initState();
   }
 
@@ -796,7 +783,6 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
   @override
   void dispose() {
     _scrollDebounceTimer?.cancel();
-    _animationController?.dispose();
     saveReadingProgress();
     removeOverlay();
     super.dispose();
@@ -1088,13 +1074,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
             buildWebviewWithIOSWorkaround(context, url, initialCfi),
             readingInfoWidget(),
             if (showHistory) _buildHistoryCapsule(),
-            if (Prefs().openBookAnimation)
-              SizedBox.expand(
-                  child: IgnorePointer(
-                ignoring: true,
-                child: FadeTransition(
-                    opacity: _animation!, child: BookCover(book: widget.book)),
-              )),
+            // Bookyomi: 移除封面淡出动画覆盖层
           ],
         ),
       ),
