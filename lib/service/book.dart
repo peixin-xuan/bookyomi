@@ -465,8 +465,11 @@ Future<void> pushToReadingPage(
 
   await Navigator.push(
     navigatorKey.currentContext!,
-    CupertinoPageRoute(
-      builder: (c) => ReadingPage(
+    // Bookyomi: 无转场动画路由，消除进出书籍时的卡顿（低端设备更跟手）
+    PageRouteBuilder(
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+      pageBuilder: (c, animation, secondaryAnimation) => ReadingPage(
         key: readingPageKey,
         book: book,
         cfi: cfi,
