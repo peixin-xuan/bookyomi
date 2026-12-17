@@ -491,7 +491,7 @@
   "replacementFailedContent": "Veritabanı doğrulaması değiştirildikten sonra başarısız oldu, otomatik olarak önceki sürüme geri kazanıldı. ",
   "syncUnknownError": "Senkronizasyon Hatası",
   "onboardingWelcomeTitle": "Bookyomi'a Hoş Geldiniz",
-  "onboardingWelcomeBody": "AI entegrasyonu ve çapraz platform senkronizasyon yetenekleri ile güçlü bir e-kitap okuyucusu.",
+  "onboardingWelcomeBody": "Platformlar arası senkronizasyon ile sade ve kullanımı kolay bir e-kitap okuyucusu.",
   "onboardingAppearanceTitle": "Deneyiminizi Özelleştirin",
   "onboardingAppearanceBody": "En iyi okuma deneyimi için tercih ettiğiniz dili, tema renklerini ve e-mürekkep modunu seçin. Ayarlar → Görünüm bölümünde daha fazla görüntü seçeneği yapılandırabilirsiniz.",
   "onboardingSyncTitle": "Çapraz Platform Senkronizasyonu",
