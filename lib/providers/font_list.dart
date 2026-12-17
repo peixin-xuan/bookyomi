@@ -26,12 +26,19 @@ class FontList extends _$FontList {
       ),
     ];
 
+    // Bookyomi bundled fonts: use friendly Chinese labels.
+    const bundledFontLabels = {
+      'SourceHanSerifSC-Regular.otf': '思源宋体',
+      'LXGWWenKai-Regular.ttf': '霞鹜文楷',
+      'SourceHanSansSC-Variable.ttc': '思源黑体',
+    };
     for (int i = 0; i < fontDir.listSync().length; i++) {
       File element = fontDir.listSync()[i] as File;
+      final fileName = element.path.split(Platform.pathSeparator).last;
       fontList.add(FontModel(
-        label: getFontNameFromFile(element),
+        label: bundledFontLabels[fileName] ?? getFontNameFromFile(element),
         name: 'customFont$i',
-        path: element.path.split(Platform.pathSeparator).last,
+        path: fileName,
       ));
     }
     for (var font in fontList) {
