@@ -1042,15 +1042,6 @@ class Prefs extends ChangeNotifier {
     return prefs.getBool('showAuthorOnDefaultCover') ?? true;
   }
 
-  set openBookAnimation(bool status) {
-    prefs.setBool('openBookAnimation', status);
-    notifyListeners();
-  }
-
-  bool get openBookAnimation {
-    return prefs.getBool('openBookAnimation') ?? true;
-  }
-
   set onlySyncWhenWifi(bool status) {
     prefs.setBool('onlySyncWhenWifi', status);
     notifyListeners();
