@@ -855,27 +855,22 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
       alignment: Alignment.bottomCenter,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 40),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(32),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-            child: Container(
-              height: 32,
-              decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .surfaceContainer
-                    .withAlpha(123),
-                borderRadius: BorderRadius.circular(32),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outline,
-                  width: 0.5,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: buttons,
-              ),
+        // Bookyomi: 移除毛玻璃，改不透明胶囊
+        child: Container(
+          height: 32,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outline,
+              width: 0.5,
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(32),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: buttons,
             ),
           ),
         ),
@@ -1063,11 +1058,16 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
     String url = 'http://127.0.0.1:${Server().port}/book/$uri';
     String initialCfi = widget.cfi ?? widget.book.lastReadPosition;
 
+    // Bookyomi: 容器背景提前设为阅读背景色，避免 WebView 加载前先闪主题白/黑再跳米色
+    final Color readerBg = backgroundColor != null
+        ? Color(int.parse('0x$backgroundColor'))
+        : Theme.of(context).scaffoldBackgroundColor;
     return Listener(
       onPointerSignal: (event) {
         _handlePointerEvents(event);
       },
       child: Scaffold(
+        backgroundColor: readerBg,
         resizeToAvoidBottomInset: false,
         body: Stack(
           children: [
