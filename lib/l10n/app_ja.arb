@@ -489,7 +489,7 @@
   "replacementFailedContent": "置換後のデータベース検証に失敗し、自動的に前のバージョンに回復しました。データは安全です",
   "syncUnknownError": "同期エラー",
   "onboardingWelcomeTitle": "Bookyomiへようこそ",
-  "onboardingWelcomeBody": "AI統合とクロスプラットフォーム同期機能を備えた強力なe-bookリーダー",
+  "onboardingWelcomeBody": "シンプルで使いやすいe-bookリーダー。クロスプラットフォーム同期に対応。",
   "onboardingAppearanceTitle": "体験をカスタマイズ",
   "onboardingAppearanceBody": "最適な読書体験のために、お好みの言語、テーマカラー、e-inkモードを選択してください。設定→外観でより多くの表示オプションを設定できます",
   "onboardingSyncTitle": "クロスプラットフォーム同期",
