@@ -133,8 +133,25 @@ class StyleWidgetState extends State<StyleWidget> {
       'LXGWWenKai-Regular.ttf': '霞鹜文楷',
       'SourceHanSansSC-Variable.ttc': '思源黑体',
     };
-    for (int i = 0; i < fontDir.listSync().length; i++) {
-      File element = fontDir.listSync()[i] as File;
+    // Bookyomi: 固定内置字体顺序：霞鹜文楷 → 思源黑体 → 思源宋体
+    const fontOrder = [
+      'LXGWWenKai-Regular.ttf',
+      'SourceHanSansSC-Variable.ttc',
+      'SourceHanSerifSC-Regular.otf',
+    ];
+    final fontFiles = fontDir.listSync().toList();
+    fontFiles.sort((a, b) {
+      final an = a.path.split(Platform.pathSeparator).last;
+      final bn = b.path.split(Platform.pathSeparator).last;
+      final ai = fontOrder.indexOf(an);
+      final bi = fontOrder.indexOf(bn);
+      if (ai == -1 && bi == -1) return 0;
+      if (ai == -1) return 1;
+      if (bi == -1) return -1;
+      return ai.compareTo(bi);
+    });
+    for (int i = 0; i < fontFiles.length; i++) {
+      File element = fontFiles[i] as File;
       final fileName = element.path.split(Platform.pathSeparator).last;
       fontList.add(FontModel(
         label: bundledFontLabels[fileName] ?? getFontNameFromFile(element),
