@@ -497,9 +497,9 @@ class ReadingPageState extends ConsumerState<ReadingPage>
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
+      // Bookyomi: 固定 tag，使打开书籍不再触发 Hero 飞行动画
       body: Hero(
-        tag: widget.heroTag ??
-            (Prefs().openBookAnimation ? _book.coverFullPath : heroTag),
+        tag: 'bookyomiNoOpenAnimation',
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: SizedBox(
