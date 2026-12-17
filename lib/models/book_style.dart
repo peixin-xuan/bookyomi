@@ -27,7 +27,7 @@ class BookStyle {
     this.sideMargin = 6.0,
     this.topMargin = 90.0,
     this.bottomMargin = 50.0,
-    this.indent = 0,
+    this.indent = 2,
     this.maxColumnCount = 0,
     this.headingFontSize = 1.0,
     this.columnThreshold = 720.0,
@@ -152,7 +152,7 @@ class BookStyle {
           ? double.parse(data['bottomMargin'])
           : data['bottomMargin'],
       indent: data['indent'] == null
-          ? 0
+          ? 2
           : data['indent'] is String
               ? double.parse(data['indent'])
               : data['indent'],
