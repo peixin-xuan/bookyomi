@@ -98,16 +98,9 @@ class ReadingPageState extends ConsumerState<ReadingPage>
         // _attachVolumeKeyListener();
       }
     });
-    // delay 1000ms to prevent hero animation
-    if (widget.heroTag == null) {
-      Future.delayed(const Duration(milliseconds: 2000), () {
-        if (mounted) {
-          setState(() {
-            heroTag = _book.coverFullPath;
-          });
-        }
-      });
-    }
+    // Bookyomi: 移除 2 秒后把 heroTag 改回封面路径的逻辑。
+    // build 里 Hero 已使用固定 tag 'bookyomiNoOpenAnimation'，这里再 setState
+    // 只会触发一次多余重建，并可能在退出时重新启用 Hero 过渡造成卡顿。
     super.initState();
   }
 
@@ -364,6 +357,19 @@ class ReadingPageState extends ConsumerState<ReadingPage>
 
   @override
   Widget build(BuildContext context) {
+    // Bookyomi: 外层容器同步阅读背景色，消除进入书籍时主题白/黑 → 米色的跳变
+    late String bgHex;
+    if (Prefs().autoAdjustReadingTheme && widget.initialThemes.length >= 2) {
+      final isDay =
+          Theme.of(context).brightness == Brightness.light;
+      bgHex = isDay
+          ? widget.initialThemes[0].backgroundColor
+          : widget.initialThemes[1].backgroundColor;
+    } else {
+      bgHex = Prefs().readTheme.backgroundColor;
+    }
+    final Color readerBg = Color(int.parse('0x$bgHex'));
+
     Offstage controller = Offstage(
       offstage: bottomBarOffstage,
       child: PointerInterceptor(
@@ -433,8 +439,12 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                       onPressed: () {
                         Navigator.push(
                           context,
-                          CupertinoPageRoute(
-                            builder: (context) => BookDetail(book: widget.book),
+                          // Bookyomi: 无转场动画，降低低端设备卡顿
+                          PageRouteBuilder(
+                            transitionDuration: Duration.zero,
+                            reverseTransitionDuration: Duration.zero,
+                            pageBuilder: (context, animation, secondaryAnimation) =>
+                                BookDetail(book: widget.book),
                           ),
                         );
                       },
@@ -496,6 +506,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
     );
 
     return Scaffold(
+      backgroundColor: readerBg,
       resizeToAvoidBottomInset: false,
       // Bookyomi: 固定 tag，使打开书籍不再触发 Hero 飞行动画
       body: Hero(
@@ -507,6 +518,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
             width: MediaQuery.of(context).size.width,
             child: Scaffold(
               key: _scaffoldKey,
+              backgroundColor: readerBg,
               resizeToAvoidBottomInset: false,
               drawer: PointerInterceptor(
                 child: Drawer(
