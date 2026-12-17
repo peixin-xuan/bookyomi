@@ -216,7 +216,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                               width: 28,
                               height: 28,
                               'assets/icon/bookyomi-mi.png',
-                              color: Theme.of(context).colorScheme.secondary,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
