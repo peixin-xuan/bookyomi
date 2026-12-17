@@ -213,9 +213,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                           child: Padding(
                             padding: const EdgeInsets.only(right: 2.0),
                             child: Image.asset(
-                              width: 32,
-                              height: 32,
-                              'assets/icon/Anx-logo-tined.png',
+                              width: 28,
+                              height: 28,
+                              'assets/icon/bookyomi-mi.png',
                               color: Theme.of(context).colorScheme.secondary,
                             ),
                           ),
