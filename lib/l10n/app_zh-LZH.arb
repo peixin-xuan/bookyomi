@@ -489,7 +489,7 @@
   "replacementFailedContent": "替換後之資料庫驗證失敗，自動恢復為上一個版本。",
   "syncUnknownError": "同步錯誤",
   "onboardingWelcomeTitle": "歡迎!",
-  "onboardingWelcomeBody": "一款功能強大之電子書閱讀器，集成了 AI 功能和跨平台同步能力。",
+  "onboardingWelcomeBody": "一款簡潔好用之電子書閱讀器，支援跨平台同步。",
   "onboardingAppearanceTitle": "自訂汝之體驗",
   "onboardingAppearanceBody": "選擇汝偏好之語言、主題顏色和墨水屏模式，獲得最佳閱讀體驗。汝可在設定 → 外觀中配置更多顯示選項。",
   "onboardingSyncTitle": "跨平台同步",
