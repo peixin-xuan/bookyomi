@@ -534,7 +534,7 @@ const getCSS = ({ fontSize,
     @font-face {
       font-family: ${fontName};
       src: url('${fontPath}');
-      font-display: swap;
+      font-display: block;
     }
 
     html {
