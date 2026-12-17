@@ -491,7 +491,7 @@
   "replacementFailedContent": "Database validation failed after replacement, automatically recovered to previous version. Your data is safe.",
   "syncUnknownError": "Sync Error",
   "onboardingWelcomeTitle": "Welcome to Bookyomi",
-  "onboardingWelcomeBody": "A powerful e-book reader with AI integration and cross-platform sync capabilities.",
+  "onboardingWelcomeBody": "A clean and simple e-book reader with cross-platform sync.",
   "onboardingAppearanceTitle": "Customize Your Experience",
   "onboardingAppearanceBody": "Choose your preferred language, theme colors, and e-ink mode for the best reading experience. You can configure more display options in Settings → Appearance.",
   "onboardingSyncTitle": "Cross-Platform Sync",
