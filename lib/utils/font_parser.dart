@@ -51,10 +51,20 @@ String _readUnicodeString(Uint8List data, int offset, int length) {
 }
 
 int? _getNameTableOffset(Uint8List fontData) {
-  int numTables = _readUint16(fontData, 4);
+  // TTC (TrueType Collection, e.g. SourceHanSansSC-Variable.ttc) starts with
+  // 'ttcf' instead of a standard sfnt header. Read the first font's sfnt offset.
+  String magic = String.fromCharCodes(fontData.sublist(0, 4));
+  int base = 0;
+  if (magic == 'ttcf') {
+    if (fontData.length < 12) return null;
+    base = _readUint32(fontData, 12); // offset of the first font in the collection
+  }
+
+  int numTables = _readUint16(fontData, base + 4);
 
   for (int i = 0; i < numTables; i++) {
-    int offset = 12 + i * 16;
+    int offset = base + 12 + i * 16;
+    if (offset + 12 > fontData.length) break;
     String tag = String.fromCharCodes(fontData.sublist(offset, offset + 4));
 
     if (tag == 'name') {
