@@ -489,7 +489,7 @@
   "replacementFailedContent": "替換後的資料庫驗證失敗，已自動還原至先前的版本。您的資料是安全的。",
   "syncUnknownError": "同步錯誤",
   "onboardingWelcomeTitle": "歡迎使用 Bookyomi",
-  "onboardingWelcomeBody": "一款功能強大的電子書閱讀器，整合 AI 功能與跨平台同步能力。",
+  "onboardingWelcomeBody": "一款簡潔好用的電子書閱讀器，支援跨平台同步。",
   "onboardingAppearanceTitle": "自訂您的體驗",
   "onboardingAppearanceBody": "選擇您偏好的語言、主題色彩和電子墨水模式，以獲得最佳閱讀體驗。您可以在 [設定] → [外觀] 中設定更多顯示選項。",
   "onboardingSyncTitle": "跨平台同步",
