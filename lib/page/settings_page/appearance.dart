@@ -12,23 +12,12 @@ import 'package:anx_reader/widgets/settings/settings_section.dart';
 import 'package:anx_reader/widgets/settings/settings_tile.dart';
 import 'package:anx_reader/enums/bookshelf_folder_style.dart';
 
+// Bookyomi: 仅保留自用需要的界面语言；语言设置入口与选择界面保持不变
 const List<Map<String, String>> languageOptions = [
   {'system': 'System'},
   {'English': 'en'},
   {'简体中文': 'zh-CN'},
   {'繁體中文': 'zh-TW'},
-  {'文言文': 'zh-LZH'},
-  {'Türkçe': 'tr'},
-  {'Deutsch': 'de'},
-  {'العربية': 'ar'},
-  {'Русский': 'ru'},
-  {'Français': 'fr'},
-  {'Español': 'es'},
-  {'Italiano': 'it'},
-  {'Português': 'pt'},
-  {'日本語': 'ja'},
-  {'한국어': 'ko'},
-  {'Română': 'ro'},
 ];
 
 class AppearanceSetting extends StatefulWidget {

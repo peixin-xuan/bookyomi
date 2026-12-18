@@ -625,20 +625,9 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
       ],
     );
 
+    // Bookyomi: 移除书架渐变背景，统一纯色（更简洁、降低渲染开销）
     return Container(
-        decoration: Prefs().eInkMode
-            ? null
-            : BoxDecoration(
-                gradient: RadialGradient(
-                  tileMode: TileMode.clamp,
-                  center: Alignment.topRight,
-                  radius: 1,
-                  colors: [
-                    Theme.of(context).colorScheme.primary.withAlpha(5),
-                    Theme.of(context).scaffoldBackgroundColor,
-                  ],
-                ),
-              ),
+        color: Theme.of(context).scaffoldBackgroundColor,
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: appBar,

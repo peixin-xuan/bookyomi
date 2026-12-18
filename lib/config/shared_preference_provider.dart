@@ -177,9 +177,18 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Bookyomi: 界面语言仅保留 System / English / 简体中文 / 繁體中文；
+  // 旧版本若保存了已移除的语言，按 System 处理，避免显示成无效语言。
+  static const Set<String> _supportedLocaleCodes = {
+    'en',
+    'zh-CN',
+    'zh-TW',
+  };
+
   Locale? get locale {
     String? localeCode = prefs.getString('locale');
     if (localeCode == null || localeCode == 'System') return null;
+    if (!_supportedLocaleCodes.contains(localeCode)) return null;
     if (localeCode.contains('-')) {
       List<String> codes = localeCode.split('-');
       return Locale(codes[0], codes[1]);

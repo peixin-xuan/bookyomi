@@ -64,17 +64,7 @@ class BookItem extends ConsumerWidget {
             child: Hero(
               tag: book.coverFullPath,
               child: Container(
-                decoration: BoxDecoration(
-                  boxShadow: [
-                    if (!Prefs().eInkMode)
-                      BoxShadow(
-                        color: Colors.grey.withAlpha(100),
-                        spreadRadius: 5,
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                  ],
-                ),
+                // Bookyomi: 移除书封光晕阴影，保持简洁
                 child: Row(
                   children: [
                     Expanded(

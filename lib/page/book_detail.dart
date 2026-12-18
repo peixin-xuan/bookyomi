@@ -215,18 +215,7 @@ class _BookDetailState extends ConsumerState<BookDetail> {
                   });
                 },
                 child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      // Set the shadow
-                      BoxShadow(
-                        color: Colors.grey.withAlpha(128),
-                        spreadRadius: 6,
-                        blurRadius: 30,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
+                  // Bookyomi: 移除书封阴影（blurRadius 30），保持简洁
                   child: Hero(
                     tag: widget.book.coverFullPath,
                     child:
