@@ -204,7 +204,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       Theme.of(context).colorScheme.primary,
                       3,
                     ),
-                    radius: 20,
+                    radius: 14,
                     child: SafeArea(
                       child: NavigationRail(
                         leading: InkWell(
@@ -243,7 +243,8 @@ class _HomePageState extends ConsumerState<HomePage> {
           return Scaffold(
             extendBody: true,
             body: BottomBar(
-              width: 330,
+              // Bookyomi: 参考 mihon 的紧凑悬浮胶囊底栏
+              width: 300,
               body: (_, controller) =>
                   pages(currentIndex, constraints, controller),
               hideOnScroll: Prefs().autoHideBottomBar,
@@ -258,19 +259,29 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
               // Bookyomi: 移除毛玻璃（BackdropFilter），改用不透明底栏降低 GPU 负担
               child: Container(
-                height: 64,
+                height: 56,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(32),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .surfaceContainerHighest
+                      .withAlpha(230),
+                  borderRadius: BorderRadius.circular(28),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
+                    color: Theme.of(context).colorScheme.outline.withAlpha(60),
                     width: 0.5,
                   ),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(32),
+                  borderRadius: BorderRadius.circular(28),
                   child: BottomNavigationBar(
-                    selectedFontSize: 12,
+                    selectedFontSize: 11,
+                    unselectedFontSize: 11,
+                    iconSize: 22,
+                    selectedItemColor: Theme.of(context).colorScheme.primary,
+                    unselectedItemColor: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withAlpha(160),
                     enableFeedback: true,
                     type: BottomNavigationBarType.fixed,
                     landscapeLayout: BottomNavigationBarLandscapeLayout.linear,
@@ -279,7 +290,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                     items: bottomBarItems,
                     backgroundColor: Colors.transparent,
                     elevation: 0,
-                    // height: 64,
                   ),
                 ),
               ),

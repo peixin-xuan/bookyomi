@@ -14,7 +14,8 @@ abstract class BaseRoundedContainer extends StatelessWidget {
     this.animationCurve = Curves.easeInOut,
   });
 
-  static const double _defaultRadius = 30;
+  // Bookyomi: 全局卡片圆角统一收敛，避免各页面卡片过于圆润
+  static const double _defaultRadius = 14;
 
   final Widget child;
   final double? width;

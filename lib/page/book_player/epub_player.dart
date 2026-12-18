@@ -6,7 +6,6 @@ import 'package:anx_reader/config/shared_preference_provider.dart';
 import 'package:anx_reader/dao/book.dart';
 import 'package:anx_reader/enums/page_turn_mode.dart';
 import 'package:anx_reader/enums/reading_info.dart';
-import 'package:anx_reader/enums/translation_mode.dart';
 import 'package:anx_reader/enums/writing_mode.dart';
 import 'package:anx_reader/l10n/generated/L10n.dart';
 import 'package:anx_reader/main.dart';
@@ -122,14 +121,6 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
       ''');
   }
 
-  void setTranslationMode(TranslationModeEnum mode) {
-    webViewController.evaluateJavascript(source: '''
-      if (typeof reader.view !== 'undefined' && reader.view.setTranslationMode) {
-        reader.view.setTranslationMode('${mode.code}');
-      }
-      ''');
-  }
-
   Future<void> goToPercentage(double value) async {
     await webViewController.evaluateJavascript(source: '''
       goToPercent($value); 
@@ -219,7 +210,6 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
   void changeReadingRules(ReadingRules readingRules) {
     webViewController.evaluateJavascript(source: '''
       readingFeatures({
-        convertChineseMode: '${readingRules.convertChineseMode.name}',
         bionicReadingMode: ${readingRules.bionicReading},
       })
     ''');
@@ -692,23 +682,6 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
         setState(() {});
       },
     );
-    controller.addJavaScriptHandler(
-      handlerName: 'translateText',
-      callback: (args) async {
-        try {
-          String text = args[0];
-          final service = Prefs().fullTextTranslateService;
-          final from = Prefs().fullTextTranslateFrom;
-          final to = Prefs().fullTextTranslateTo;
-
-          return await service.provider
-              .translateTextOnly(text, from, to, isFullText: true);
-        } catch (e) {
-          AnxLog.severe('Translation error: $e');
-          return 'Translation error: $e';
-        }
-      },
-    );
   }
 
   Future<void> onWebViewCreated(InAppWebViewController controller) async {
@@ -718,11 +691,6 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
     webViewController = controller;
     setHandler(controller);
     _registerChapterContentBridge();
-
-    // Initialize translation mode based on book-specific settings
-    Future.delayed(const Duration(milliseconds: 300), () {
-      setTranslationMode(Prefs().getBookTranslationMode(widget.book.id));
-    });
   }
 
   void removeOverlay() {

@@ -334,7 +334,7 @@ class BookStatisticItem extends StatelessWidget {
                         book: snapshot.data!,
                         height: 130,
                         width: 90,
-                        radius: 20,
+                        radius: 14,
                       )),
                   const SizedBox(width: 15),
                   Flexible(

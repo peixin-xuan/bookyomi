@@ -67,6 +67,16 @@ class _SettingsPageBodyState extends State<SettingsPageBody> {
           return widget.isMobile
               ? <Widget>[
                   CupertinoSliverNavigationBar(
+                    // Bookyomi: 原本是 Cupertino 的细尖括号返回键（‹）；
+                    // 显式用 Material 的 arrow_back_ios，避免字体资源缺失时显示成方块。
+                    leading: Material(
+                      color: Colors.transparent,
+                      child: IconButton(
+                        icon: const Icon(Icons.arrow_back_ios),
+                        color: Theme.of(context).colorScheme.primary,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
                     largeTitle: Text(widget.title),
                     backgroundColor:
                         Theme.of(context).appBarTheme.backgroundColor,

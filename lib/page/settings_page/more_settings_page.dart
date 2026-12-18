@@ -7,7 +7,6 @@ import 'package:anx_reader/page/settings_page/reading.dart';
 import 'package:anx_reader/page/settings_page/settings_page.dart';
 import 'package:anx_reader/page/settings_page/storege.dart';
 import 'package:anx_reader/page/settings_page/sync.dart';
-import 'package:anx_reader/page/settings_page/translate.dart';
 import 'package:anx_reader/utils/env_var.dart';
 import 'package:anx_reader/widgets/settings/about.dart';
 import 'package:flutter/cupertino.dart';
@@ -97,14 +96,6 @@ class _SubMoreSettingsState extends State<SubMoreSettings> {
                 "subtitles": [
                   L10n.of(context).settingsSyncWebdav,
                   L10n.of(context).exportAndImport,
-                ],
-              },
-              {
-                "title": L10n.of(context).settingsTranslate,
-                "icon": Icons.translate_outlined,
-                "sections": const TranslateSetting(),
-                "subtitles": [
-                  L10n.of(context).settingsTranslate,
                 ],
               },
               {

@@ -206,19 +206,6 @@ class _OtherSettingsState extends State<OtherSettings> {
       });
     }
 
-    Widget autoTranslateSelection() {
-      return ListTile(
-        contentPadding: EdgeInsets.zero,
-        trailing: Switch(
-          value: Prefs().autoTranslateSelection,
-          onChanged: (bool value) => setState(() {
-            Prefs().autoTranslateSelection = value;
-          }),
-        ),
-        title: Text(L10n.of(context).readingPageAutoTranslateSelection),
-      );
-    }
-
     ListTile autoSummaryPreviousContent() {
       return ListTile(
         contentPadding: EdgeInsets.zero,
@@ -328,7 +315,6 @@ class _OtherSettingsState extends State<OtherSettings> {
           showMenuOnHover(),
           if (AnxPlatform.isDesktop) keyboardShortcutTurnPage(),
           autoAdjustReadingTheme(),
-          autoTranslateSelection(),
           autoMarkSelection(),
           autoSummaryPreviousContent(),
           screenTimeout(),

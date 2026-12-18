@@ -103,7 +103,7 @@ class _BgimgSelectorState extends ConsumerState<BgimgSelector> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 8.0),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         child: GestureDetector(
           onTap: onTap,
           child: Container(
@@ -133,7 +133,7 @@ class _BgimgSelectorState extends ConsumerState<BgimgSelector> {
     Widget itemContent = Padding(
       padding: const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 8.0),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
           height: _itemHeight,
           color: Theme.of(context).colorScheme.surfaceContainer,

@@ -4,7 +4,6 @@ import 'dart:core';
 import 'package:anx_reader/enums/bgimg_alignment.dart';
 import 'package:anx_reader/enums/bgimg_type.dart';
 import 'package:anx_reader/enums/bookshelf_folder_style.dart';
-import 'package:anx_reader/enums/convert_chinese_mode.dart';
 import 'package:anx_reader/enums/excerpt_share_template.dart';
 import 'package:anx_reader/enums/hint_key.dart';
 import 'package:anx_reader/enums/lang_list.dart';
@@ -12,7 +11,6 @@ import 'package:anx_reader/enums/reading_info.dart';
 import 'package:anx_reader/enums/sort_field.dart';
 import 'package:anx_reader/enums/sort_order.dart';
 import 'package:anx_reader/enums/sync_protocol.dart';
-import 'package:anx_reader/enums/translation_mode.dart';
 import 'package:anx_reader/enums/writing_mode.dart';
 import 'package:anx_reader/enums/text_alignment.dart';
 import 'package:anx_reader/enums/bgimg_fit.dart';
@@ -29,8 +27,6 @@ import 'package:anx_reader/models/reading_info.dart';
 import 'package:anx_reader/models/reading_rules.dart';
 import 'package:anx_reader/widgets/statistic/dashboard_tiles/dashboard_tile_registry.dart';
 import 'package:anx_reader/models/window_info.dart';
-import 'package:anx_reader/service/translate/index.dart';
-import 'package:anx_reader/utils/get_current_language_code.dart';
 import 'package:anx_reader/utils/log/common.dart';
 import 'package:anx_reader/widgets/reading_page/style_widget.dart';
 import 'package:flutter/material.dart';
@@ -579,43 +575,6 @@ class Prefs extends ChangeNotifier {
     return prefs.getBool('eInkMode') ?? false;
   }
 
-  set translateService(TranslateService service) {
-    prefs.setString('translateService', service.name);
-    notifyListeners();
-  }
-
-  TranslateService get translateService {
-    return getTranslateService(
-        prefs.getString('translateService') ?? 'bingWeb');
-  }
-
-  set translateFrom(LangListEnum from) {
-    prefs.setString('translateFrom', from.code);
-    notifyListeners();
-  }
-
-  LangListEnum get translateFrom {
-    return getLang(prefs.getString('translateFrom') ?? 'auto');
-  }
-
-  set translateTo(LangListEnum to) {
-    prefs.setString('translateTo', to.code);
-    notifyListeners();
-  }
-
-  LangListEnum get translateTo {
-    return getLang(prefs.getString('translateTo') ?? getCurrentLanguageCode());
-  }
-
-  set autoTranslateSelection(bool status) {
-    prefs.setBool('autoTranslateSelection', status);
-    notifyListeners();
-  }
-
-  bool get autoTranslateSelection {
-    return prefs.getBool('autoTranslateSelection') ?? false;
-  }
-
   set autoMarkSelection(bool status) {
     prefs.setBool('autoMarkSelection', status);
     notifyListeners();
@@ -625,40 +584,6 @@ class Prefs extends ChangeNotifier {
     return prefs.getBool('autoMarkSelection') ?? false;
   }
 
-  set fullTextTranslateService(TranslateService service) {
-    prefs.setString('fullTextTranslateService', service.name);
-    notifyListeners();
-  }
-
-  TranslateService get fullTextTranslateService {
-    final serviceName =
-        prefs.getString('fullTextTranslateService') ?? 'microsoftApi';
-    if (serviceName == 'microsoft') {
-      prefs.setString('fullTextTranslateService', 'microsoftApi');
-      return TranslateService.microsoftApi;
-    }
-    return getTranslateService(serviceName);
-  }
-
-  set fullTextTranslateFrom(LangListEnum from) {
-    prefs.setString('fullTextTranslateFrom', from.code);
-    notifyListeners();
-  }
-
-  LangListEnum get fullTextTranslateFrom {
-    return getLang(prefs.getString('fullTextTranslateFrom') ?? 'auto');
-  }
-
-  set fullTextTranslateTo(LangListEnum to) {
-    prefs.setString('fullTextTranslateTo', to.code);
-    notifyListeners();
-  }
-
-  LangListEnum get fullTextTranslateTo {
-    return getLang(
-        prefs.getString('fullTextTranslateTo') ?? getCurrentLanguageCode());
-  }
-
   set aiRpm(int rpm) {
     prefs.setInt('aiRpm', rpm);
     notifyListeners();
@@ -666,25 +591,8 @@ class Prefs extends ChangeNotifier {
 
   /// Maximum AI requests per minute across all AI features. 0 means unlimited.
   int get aiRpm {
-    // Migrate from old fullTextTranslateRpm key if present
-    final legacy = prefs.getInt('fullTextTranslateRpm');
-    if (legacy != null) {
-      prefs.setInt('aiRpm', legacy);
-      prefs.remove('fullTextTranslateRpm');
-      return legacy;
-    }
     return prefs.getInt('aiRpm') ?? 0;
   }
-
-  // set convertChineseMode(ConvertChineseMode mode) {
-  //   prefs.setString('convertChineseMode', mode.name);
-  //   notifyListeners();
-  // }
-
-  // ConvertChineseMode get convertChineseMode {
-  //   return getConvertChineseMode(
-  //       prefs.getString('convertChineseMode') ?? 'none');
-  // }
 
   set readingRules(ReadingRules rules) {
     prefs.setString('readingRules', rules.toJson().toString());
@@ -694,10 +602,7 @@ class Prefs extends ChangeNotifier {
   ReadingRules get readingRules {
     String? rulesJson = prefs.getString('readingRules');
     if (rulesJson == null) {
-      return ReadingRules(
-        convertChineseMode: ConvertChineseMode.none,
-        bionicReading: false,
-      );
+      return ReadingRules(bionicReading: false);
     }
     return ReadingRules.fromJson(rulesJson);
   }
@@ -1294,22 +1199,6 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
   }
 
-  void saveTranslateServiceConfig(
-      TranslateService service, Map<String, dynamic> config) {
-    prefs.setString(
-        'translateServiceConfig_${service.name}', jsonEncode(config));
-    notifyListeners();
-  }
-
-  Map<String, dynamic>? getTranslateServiceConfig(TranslateService service) {
-    String? configJson =
-        prefs.getString('translateServiceConfig_${service.name}');
-    if (configJson == null) {
-      return null;
-    }
-    return jsonDecode(configJson) as Map<String, dynamic>;
-  }
-
   set iapPurchaseStatus(bool isPurchased) {
     prefs.setBool('iapPurchaseStatus', isPurchased);
     // notifyListeners();
@@ -1338,16 +1227,6 @@ class Prefs extends ChangeNotifier {
 
   set writingMode(WritingModeEnum mode) {
     prefs.setString('writingMode', mode.code);
-    notifyListeners();
-  }
-
-  TranslationModeEnum get translationMode {
-    return TranslationModeEnum.fromCode(
-        prefs.getString('translationMode') ?? 'off');
-  }
-
-  set translationMode(TranslationModeEnum mode) {
-    prefs.setString('translationMode', mode.code);
     notifyListeners();
   }
 
@@ -1405,37 +1284,6 @@ class Prefs extends ChangeNotifier {
     return prefs.getString('customCSS') ?? '';
   }
 
-  Map<String, TranslationModeEnum> get bookTranslationModes {
-    String? modesJson = prefs.getString('bookTranslationModes');
-    if (modesJson == null) return {};
-
-    Map<String, dynamic> decoded = jsonDecode(modesJson);
-    return decoded.map((key, value) =>
-        MapEntry(key, TranslationModeEnum.fromCode(value as String)));
-  }
-
-  set bookTranslationModes(Map<String, TranslationModeEnum> modes) {
-    Map<String, String> encoded =
-        modes.map((key, value) => MapEntry(key, value.code));
-    prefs.setString('bookTranslationModes', jsonEncode(encoded));
-    notifyListeners();
-  }
-
-  TranslationModeEnum getBookTranslationMode(int bookId) {
-    return bookTranslationModes[bookId.toString()] ?? TranslationModeEnum.off;
-  }
-
-  void setBookTranslationMode(int bookId, TranslationModeEnum mode) {
-    Map<String, TranslationModeEnum> modes = bookTranslationModes;
-    String bookIdStr = bookId.toString();
-
-    if (mode == TranslationModeEnum.off) {
-      modes.remove(bookIdStr); // 默认状态不保存，节省空间
-    } else {
-      modes[bookIdStr] = mode;
-    }
-    bookTranslationModes = modes;
-  }
 
   bool get allowMixWithOtherAudio {
     return prefs.getBool('allowMixWithOtherAudio') ?? false;

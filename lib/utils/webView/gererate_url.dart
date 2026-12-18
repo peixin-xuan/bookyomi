@@ -60,11 +60,6 @@ String generateUrl(
   //     maxColumnCount: ${bookStyle.maxColumnCount},
   // }
 
-  // let readingRules = {
-  //   convertChineseMode: '${Prefs().readingRules.convertChineseMode.name}',
-  //   bionicReadingMode: ${Prefs().readingRules.bionicReading},
-  // }
-
   Map<String, dynamic> style = {
     'fontSize': bookStyle.fontSize,
     'fontName': fontName,
@@ -99,7 +94,6 @@ String generateUrl(
   };
 
   Map<String, dynamic> readingRules = {
-    'convertChineseMode': Prefs().readingRules.convertChineseMode.name,
     'bionicReadingMode': Prefs().readingRules.bionicReading,
   };
 
