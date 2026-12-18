@@ -136,34 +136,6 @@ Future<void> openAboutDialog() async {
                     );
                   },
                 ),
-                ListTile(
-                  title: Text(L10n.of(context).appAuthor),
-                  onTap: () {
-                    launchUrl(
-                      Uri.parse(
-                          'https://github.com/Anxcye/anx-reader/graphs/contributors'),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
-                ),
-                ListTile(
-                  title: Text(L10n.of(context).aboutPrivacyPolicy),
-                  onTap: () async {
-                    launchUrl(
-                      Uri.parse('https://anx.anxcye.com/privacy'),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
-                ),
-                ListTile(
-                  title: Text(L10n.of(context).aboutTermsOfUse),
-                  onTap: () async {
-                    launchUrl(
-                      Uri.parse('https://anx.anxcye.com/terms'),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
-                ),
                 const Divider(),
                 if (EnvVar.showBeian) ...[
                   GestureDetector(
