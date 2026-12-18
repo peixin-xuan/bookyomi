@@ -467,37 +467,35 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                     child: StatefulBuilder(
                       builder: (BuildContext context, StateSetter setState) {
                         final hasContent = !identical(_currentPage, empty);
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (hasContent)
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxHeight:
-                                      MediaQuery.of(context).size.height * 0.35,
+                        return IntrinsicHeight(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (hasContent)
+                                Expanded(
+                                  child: _currentPage,
                                 ),
-                                child: _currentPage,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.toc),
+                                    onPressed: tocHandler,
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.data_usage),
+                                    onPressed: progressHandler,
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.color_lens),
+                                    onPressed: () {
+                                      styleHandler(setState);
+                                    },
+                                  ),
+                                ],
                               ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.toc),
-                                  onPressed: tocHandler,
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.data_usage),
-                                  onPressed: progressHandler,
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.color_lens),
-                                  onPressed: () {
-                                    styleHandler(setState);
-                                  },
-                                ),
-                              ],
-                            ),
-                          ],
+                            ],
+                          ),
                         );
                       },
                     ),
@@ -527,6 +525,10 @@ class ReadingPageState extends ConsumerState<ReadingPage>
               resizeToAvoidBottomInset: false,
               drawer: PointerInterceptor(
                 child: Drawer(
+                  // Bookyomi: 目录抽屉右侧上下两角改为直角
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
                   width: math.min(
                     MediaQuery.of(context).size.width * 0.8,
                     420,
