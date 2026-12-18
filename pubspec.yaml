@@ -82,7 +82,6 @@ dependencies:
   cached_network_image: ^3.4.1
   lpinyin: ^2.0.3
   introduction_screen: ^3.1.17
-  flutter_floating_bottom_bar: ^1.3.0
   skeletonizer: ^2.1.0+1
   scrollable_positioned_list: ^0.3.8
   share_handler:

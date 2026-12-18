@@ -66,20 +66,32 @@ class _SettingsPageBodyState extends State<SettingsPageBody> {
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
           return widget.isMobile
               ? <Widget>[
-                  CupertinoSliverNavigationBar(
-                    // Bookyomi: 原本是 Cupertino 的细尖括号返回键（‹）；
-                    // 显式用 Material 的 arrow_back_ios，避免字体资源缺失时显示成方块。
-                    leading: Material(
-                      color: Colors.transparent,
-                      child: IconButton(
-                        icon: const Icon(Icons.arrow_back_ios),
-                        color: Theme.of(context).colorScheme.primary,
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ),
-                    largeTitle: Text(widget.title),
+                  // Bookyomi: 返回箭头与标题同一行，形如「‹ 外观」
+                  SliverAppBar(
+                    automaticallyImplyLeading: false,
+                    pinned: true,
+                    floating: false,
+                    snap: false,
+                    toolbarHeight: 56,
+                    titleSpacing: 0,
                     backgroundColor:
                         Theme.of(context).appBarTheme.backgroundColor,
+                    title: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.arrow_back_ios),
+                          color: Theme.of(context).colorScheme.primary,
+                          padding: const EdgeInsets.only(left: 12, right: 8),
+                          constraints: const BoxConstraints(),
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                        Text(
+                          widget.title,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ],
+                    ),
                   )
                 ]
               : <Widget>[];

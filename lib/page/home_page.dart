@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:anx_reader/dao/database.dart';
 import 'package:anx_reader/enums/sync_direction.dart';
 import 'package:anx_reader/enums/sync_trigger.dart';
@@ -21,8 +19,6 @@ import 'package:anx_reader/config/shared_preference_provider.dart';
 import 'package:anx_reader/utils/toast/common.dart';
 import 'package:anx_reader/widgets/common/container/filled_container.dart';
 import 'package:anx_reader/widgets/settings/about.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +39,9 @@ class _HomePageState extends ConsumerState<HomePage> {
   String _currentTab = 'bookshelf';
 
   bool? _expanded;
+
+  // Bookyomi: 通栏底栏的滚动显隐状态
+  bool _barVisible = true;
 
   @override
   void initState() {
@@ -241,39 +240,24 @@ class _HomePageState extends ConsumerState<HomePage> {
             currentIndex = 0;
           }
           return Scaffold(
-            extendBody: true,
-            body: BottomBar(
-              // Bookyomi: 参考 mihon 的紧凑悬浮胶囊底栏
-              width: 300,
-              body: (_, controller) =>
-                  pages(currentIndex, constraints, controller),
-              hideOnScroll: Prefs().autoHideBottomBar,
-              scrollOpposite: false,
-              curve: Curves.easeIn,
-              barColor: Colors.transparent,
-              iconDecoration: BoxDecoration(
-                color: Prefs().autoHideBottomBar
-                    ? Theme.of(context).colorScheme.primary
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(500),
-              ),
-              // Bookyomi: 移除毛玻璃（BackdropFilter），改用不透明底栏降低 GPU 负担
-              child: Container(
-                height: 56,
-                decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .surfaceContainerHighest
-                      .withAlpha(230),
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline.withAlpha(60),
-                    width: 0.5,
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: BottomNavigationBar(
+            // Bookyomi: 通栏贴底矩形底栏（mihon 风格），用滚动监听实现自动隐藏
+            body: NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                if (!Prefs().autoHideBottomBar) return false;
+                if (notification is ScrollUpdateNotification) {
+                  final double? delta = notification.scrollDelta;
+                  if (delta == null || delta.abs() < 1) return false;
+                  final bool visible = delta < 0;
+                  if (visible != _barVisible) {
+                    setState(() => _barVisible = visible);
+                  }
+                }
+                return false;
+              },
+              child: pages(currentIndex, constraints, null),
+            ),
+            bottomNavigationBar: _barVisible
+                ? BottomNavigationBar(
                     selectedFontSize: 11,
                     unselectedFontSize: 11,
                     iconSize: 22,
@@ -288,12 +272,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                     currentIndex: currentIndex,
                     onTap: (int index) => onBottomTap(index, false),
                     items: bottomBarItems,
-                    backgroundColor: Colors.transparent,
+                    backgroundColor:
+                        Theme.of(context).colorScheme.surfaceContainerHighest,
                     elevation: 0,
-                  ),
-                ),
-              ),
-            ),
+                  )
+                : const SizedBox.shrink(),
           );
         }
       },
