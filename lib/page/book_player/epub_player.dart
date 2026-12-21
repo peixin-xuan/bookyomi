@@ -85,6 +85,8 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
   String? backgroundColor;
   String? textColor;
   Timer? styleTimer;
+  // Bookyomi: 目录跳转后的「后退/关闭」浮层 5 秒后自动消失
+  Timer? _historyAutoHideTimer;
   String bookmarkCfi = '';
   bool bookmarkExists = false;
   WritingModeEnum writingMode = WritingModeEnum.horizontalTb;
@@ -618,6 +620,11 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
           canGoForward = state['canGoForward'];
           showHistory = canGoBack || canGoForward;
         });
+        // Bookyomi: 每次跳转重新计时，5 秒后自动隐藏浮层
+        _historyAutoHideTimer?.cancel();
+        _historyAutoHideTimer = Timer(const Duration(seconds: 5), () {
+          if (mounted) setState(() => showHistory = false);
+        });
       },
     );
     controller.addJavaScriptHandler(
@@ -751,6 +758,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
   @override
   void dispose() {
     _scrollDebounceTimer?.cancel();
+    _historyAutoHideTimer?.cancel();
     saveReadingProgress();
     removeOverlay();
     super.dispose();
@@ -809,7 +817,10 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
     buttons.add(createHistoryButton(
       Icons.close,
       l10n.historyClose,
-      () => setState(() => showHistory = false),
+      () {
+        _historyAutoHideTimer?.cancel();
+        setState(() => showHistory = false);
+      },
     ));
 
     if (canGoForward) {
