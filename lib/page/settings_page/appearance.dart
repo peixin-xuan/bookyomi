@@ -214,29 +214,6 @@ class _AppearanceSettingState extends State<AppearanceSetting> {
               //   },
               // ),
             ]),
-        SettingsSection(
-          title: Text(L10n.of(context).settingsAppearanceBottomNavigatorShow),
-          tiles: [
-            SettingsTile.switchTile(
-              title: Text(L10n.of(context).navBarStatistics),
-              initialValue: Prefs().bottomNavigatorShowStatistics,
-              onToggle: (bool value) {
-                setState(() {
-                  Prefs().bottomNavigatorShowStatistics = value;
-                });
-              },
-            ),
-            SettingsTile.switchTile(
-              title: Text(L10n.of(context).navBarNotes),
-              initialValue: Prefs().bottomNavigatorShowNote,
-              onToggle: (bool value) {
-                setState(() {
-                  Prefs().bottomNavigatorShowNote = value;
-                });
-              },
-            ),
-          ],
-        ),
       ],
     );
   }
