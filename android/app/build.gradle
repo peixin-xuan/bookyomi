@@ -56,6 +56,10 @@ android {
         versionCode flutterVersionCode.toInteger()
         // Bookyomi: 安装界面显示 1.0 personal；versionCode 保持 6321 以便覆盖安装
         versionName "1.0 personal"
+        // Bookyomi: 自用机为 arm64，只保留该架构以缩小安装包体积
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
     }
 
     signingConfigs {
