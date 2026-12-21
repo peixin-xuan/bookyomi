@@ -32,18 +32,15 @@ class StatisticPage extends StatefulWidget {
 class _StatisticPageState extends State<StatisticPage> {
   int totalNumberOfBook = 0;
   int totalNumberOfDate = 0;
-  int totalNumberOfNotes = 0;
   late final ScrollController _scrollController =
       widget.controller ?? ScrollController();
 
   void setNumbers() async {
     final numberOfBook = await readingTimeDao.selectTotalNumberOfBook();
     final numberOfDate = await readingTimeDao.selectTotalNumberOfDate();
-    final numberOfNotes = await readingTimeDao.selectTotalNumberOfNotes();
     setState(() {
       totalNumberOfBook = numberOfBook;
       totalNumberOfDate = numberOfDate;
-      totalNumberOfNotes = numberOfNotes;
     });
   }
 
