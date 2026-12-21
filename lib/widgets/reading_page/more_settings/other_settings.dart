@@ -247,19 +247,6 @@ class _OtherSettingsState extends State<OtherSettings> {
       );
     }
 
-    ListTile keyboardTurnPage() {
-      return ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(L10n.of(context).readingPageVolumeKeyTurnPage),
-        trailing: Switch(
-          value: Prefs().volumeKeyTurnPage,
-          onChanged: (bool value) => setState(() {
-            Prefs().volumeKeyTurnPage = value;
-          }),
-        ),
-      );
-    }
-
     ListTile swapPageTurnArea() {
       return ListTile(
         contentPadding: EdgeInsets.zero,
@@ -269,20 +256,6 @@ class _OtherSettingsState extends State<OtherSettings> {
           value: Prefs().swapPageTurnArea,
           onChanged: (bool value) => setState(() {
             Prefs().swapPageTurnArea = value;
-          }),
-        ),
-      );
-    }
-
-    ListTile showMenuOnHover() {
-      return ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(L10n.of(context).readingPageShowMenuOnHover),
-        subtitle: Text(L10n.of(context).readingPageShowMenuOnHoverTips),
-        trailing: Switch(
-          value: Prefs().showMenuOnHover,
-          onChanged: (bool value) => setState(() {
-            Prefs().showMenuOnHover = value;
           }),
         ),
       );
@@ -308,11 +281,9 @@ class _OtherSettingsState extends State<OtherSettings> {
       child: Column(
         children: [
           fullScreen(),
-          if (AnxPlatform.isAndroid) keyboardTurnPage(),
           // if (PageTurnMode.fromCode(Prefs().pageTurnMode) ==
           //     PageTurnMode.simple)
           swapPageTurnArea(),
-          showMenuOnHover(),
           if (AnxPlatform.isDesktop) keyboardShortcutTurnPage(),
           autoAdjustReadingTheme(),
           autoMarkSelection(),
