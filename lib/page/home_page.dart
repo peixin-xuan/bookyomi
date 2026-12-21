@@ -131,12 +131,11 @@ class _HomePageState extends ConsumerState<HomePage> {
         'label': L10n.of(context).navBarBookshelf,
         'identifier': 'bookshelf'
       },
-      if (Prefs().bottomNavigatorShowStatistics)
-        {
-          'icon': Icons.show_chart,
-          'label': L10n.of(context).navBarStatistics,
-          'identifier': 'statistics'
-        },
+      {
+        'icon': Icons.show_chart,
+        'label': L10n.of(context).navBarStatistics,
+        'identifier': 'statistics'
+      },
       {
         'icon': EvaIcons.settings_2,
         'label': L10n.of(context).navBarSettings,
@@ -158,8 +157,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     ) {
       final page = [
         BookshelfPage(controller: controller),
-        if (Prefs().bottomNavigatorShowStatistics)
-          StatisticPage(controller: controller),
+        StatisticPage(controller: controller),
         SettingsPage(controller: controller),
       ];
       return page[index];
