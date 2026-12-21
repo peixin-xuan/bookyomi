@@ -852,15 +852,6 @@ class Prefs extends ChangeNotifier {
     return prefs.getDouble('aiChatFontSize') ?? 14.0;
   }
 
-  set volumeKeyTurnPage(bool status) {
-    prefs.setBool('volumeKeyTurnPage', status);
-    notifyListeners();
-  }
-
-  bool get volumeKeyTurnPage {
-    return prefs.getBool('volumeKeyTurnPage') ?? false;
-  }
-
   set keyboardShortcutTurnPage(bool status) {
     prefs.setBool('keyboardShortcutTurnPage', status);
     notifyListeners();
@@ -876,15 +867,6 @@ class Prefs extends ChangeNotifier {
 
   bool get swapPageTurnArea {
     return prefs.getBool('swapPageTurnArea') ?? false;
-  }
-
-  set showMenuOnHover(bool status) {
-    prefs.setBool('showMenuOnHover', status);
-    notifyListeners();
-  }
-
-  bool get showMenuOnHover {
-    return prefs.getBool('showMenuOnHover') ?? true;
   }
 
   set showActionLabels(bool status) {
