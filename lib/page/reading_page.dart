@@ -24,8 +24,6 @@ import 'package:anx_reader/widgets/common/axis_flex.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-// import 'package:flutter/foundation.dart'
-// show debugPrint, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:icons_plus/icons_plus.dart';
@@ -68,8 +66,6 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   bool bookmarkExists = false;
 
   late final FocusNode _readerFocusNode;
-  // late final VolumeKeyBoard _volumeKeyBoard;
-  // bool _volumeKeyListenerAttached = false;
 
   @override
   void initState() {
@@ -91,11 +87,9 @@ class ReadingPageState extends ConsumerState<ReadingPage>
 
     _book = widget.book;
     heroTag = widget.heroTag ?? 'preventHeroWhenStart';
-    // _volumeKeyBoard = VolumeKeyBoard.instance;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _requestReaderFocus();
-        // _attachVolumeKeyListener();
       }
     });
     // Bookyomi: 移除 2 秒后把 heroTag 改回封面路径的逻辑。
@@ -120,9 +114,6 @@ class ReadingPageState extends ConsumerState<ReadingPage>
       startedAt: _sessionStart,
     );
     _sessionStart = null;
-    // if (_volumeKeyListenerAttached) {
-    //   unawaited(_volumeKeyBoard.removeListener());
-    // }
     _readerFocusNode.dispose();
     super.dispose();
   }
@@ -138,32 +129,6 @@ class ReadingPageState extends ConsumerState<ReadingPage>
       _readerFocusNode.unfocus();
     }
   }
-
-  // Future<void> _attachVolumeKeyListener() async {
-  //   if (defaultTargetPlatform != TargetPlatform.iOS ||
-  //       _volumeKeyListenerAttached) {
-  //     return;
-  //   }
-
-  //   try {
-  //     await _volumeKeyBoard.addListener(_handleVolumeKeyEvent);
-  //     _volumeKeyListenerAttached = true;
-  //   } catch (error) {
-  //     debugPrint('Failed to attach volume key listener: $error');
-  //   }
-  // }
-
-  // void _handleVolumeKeyEvent(VolumeKey key) {
-  //   if (!Prefs().volumeKeyTurnPage || !_readerFocusNode.hasFocus) {
-  //     return;
-  //   }
-
-  //   if (key == VolumeKey.up) {
-  //     epubPlayerKey.currentState?.prevPage();
-  //   } else if (key == VolumeKey.down) {
-  //     epubPlayerKey.currentState?.nextPage();
-  //   }
-  // }
 
   KeyEventResult _handleReaderKeyEvent(FocusNode node, KeyEvent event) {
     if (!_readerFocusNode.hasFocus) {
@@ -214,17 +179,6 @@ class ReadingPageState extends ConsumerState<ReadingPage>
         return KeyEventResult.handled;
       }
       if (isSimulatedCtrlRight) {
-        epubPlayerKey.currentState?.nextPage();
-        return KeyEventResult.handled;
-      }
-    }
-
-    if (Prefs().volumeKeyTurnPage) {
-      if (event.physicalKey == PhysicalKeyboardKey.audioVolumeUp) {
-        epubPlayerKey.currentState?.prevPage();
-        return KeyEventResult.handled;
-      }
-      if (event.physicalKey == PhysicalKeyboardKey.audioVolumeDown) {
         epubPlayerKey.currentState?.nextPage();
         return KeyEventResult.handled;
       }
@@ -389,6 +343,8 @@ class ReadingPageState extends ConsumerState<ReadingPage>
             ),
             Column(
               children: [
+                // Bookyomi: 页眉与页脚对称留白（页脚 BottomSheet 用 SafeArea 避开底部）
+                SizedBox(height: MediaQuery.of(context).padding.top),
                 AppBar(
                   title: Text(_book.title, overflow: TextOverflow.ellipsis),
                   leading: IconButton(
@@ -551,32 +507,22 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        child: MouseRegion(
-                          onHover: (PointerHoverEvent detail) {
-                            if (!Prefs().showMenuOnHover) return;
-                            var y = detail.position.dy;
-                            if (y < 30 ||
-                                y > MediaQuery.of(context).size.height - 30) {
-                              showOrHideAppBarAndBottomBar(true);
-                            }
-                          },
-                          child: Focus(
-                            focusNode: _readerFocusNode,
-                            onKeyEvent: _handleReaderKeyEvent,
-                            child: Stack(
-                              children: [
-                                EpubPlayer(
-                                  key: epubPlayerKey,
-                                  book: _book,
-                                  cfi: widget.cfi,
-                                  showOrHideAppBarAndBottomBar:
-                                      showOrHideAppBarAndBottomBar,
-                                  onLoadEnd: onLoadEnd,
-                                  initialThemes: widget.initialThemes,
-                                  updateParent: updateState,
-                                ),
-                              ],
-                            ),
+                        child: Focus(
+                          focusNode: _readerFocusNode,
+                          onKeyEvent: _handleReaderKeyEvent,
+                          child: Stack(
+                            children: [
+                              EpubPlayer(
+                                key: epubPlayerKey,
+                                book: _book,
+                                cfi: widget.cfi,
+                                showOrHideAppBarAndBottomBar:
+                                    showOrHideAppBarAndBottomBar,
+                                onLoadEnd: onLoadEnd,
+                                initialThemes: widget.initialThemes,
+                                updateParent: updateState,
+                              ),
+                            ],
                           ),
                         ),
                       ),
