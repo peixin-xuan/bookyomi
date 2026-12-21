@@ -235,19 +235,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
 
     Widget buildThemeColorSelector() {
+      // Bookyomi: 12 色柔化版色板，色相与原版一一对应，仅降低饱和度
       final List<Color> themeColors = [
-        Colors.purple,
-        Colors.indigo,
-        Colors.blue,
-        Colors.cyan,
-        Colors.teal,
-        Colors.green,
-        Colors.lime,
-        Colors.amber,
-        Colors.orange,
-        Colors.deepOrange,
-        Colors.pink,
-        Colors.red,
+        const Color(0xFF8E72B0), // 柔紫
+        const Color(0xFF5C6FB5), // 靛蓝
+        const Color(0xFF4E86C4), // 柔蓝
+        const Color(0xFF35A7B8), // 青
+        const Color(0xFF4A9E96), // 青绿
+        const Color(0xFF6BA574), // 柔绿
+        const Color(0xFF9BAE5C), // 柔黄绿
+        const Color(0xFFC9A055), // 柔琥珀
+        const Color(0xFFCB8B5A), // 柔橙
+        const Color(0xFFC4755C), // 柔深橙
+        const Color(0xFFC67C98), // 柔粉
+        const Color(0xFFC46A6A), // 柔红
       ]..reversed.toList();
 
       final currentThemeColor = Prefs().themeColor;
