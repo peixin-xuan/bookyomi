@@ -34,13 +34,11 @@ class LibraryTotalsTile extends StatisticsDashboardTileBase {
         asyncValue: combineAsyncValues([
           ref.watch(StaticticsSummaryValueProvider(StatisticType.totalBooks)),
           ref.watch(StaticticsSummaryValueProvider(StatisticType.totalDates)),
-          ref.watch(StaticticsSummaryValueProvider(StatisticType.totalNotes)),
         ]),
-        mock: [0, 0, 0],
+        mock: [0, 0],
         builder: (data, _) {
           final booksRead = data[0] as int;
           final daysOfReading = data[1] as int;
-          final notesCount = data[2] as int;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -55,13 +53,6 @@ class LibraryTotalsTile extends StatisticsDashboardTileBase {
                 child: _NumberTile(
                   icon: Icons.calendar_today,
                   label: l10n.statisticDaysOfReading(daysOfReading),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _NumberTile(
-                  icon: Icons.note_alt_outlined,
-                  label: l10n.statisticNotes(notesCount),
                 ),
               ),
             ],
