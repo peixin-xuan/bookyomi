@@ -53,11 +53,6 @@ class IAPPage extends ConsumerWidget {
     final notifier = ref.read(iapProvider.notifier);
     final List<Map<String, dynamic>> content = [
       {
-        'icon': Icons.auto_awesome,
-        'title': L10n.of(context).iapPageFeatureAi,
-        'desc': L10n.of(context).iapPageFeatureAiDesc,
-      },
-      {
         'icon': Icons.sync,
         'title': L10n.of(context).iapPageFeatureSync,
         'desc': L10n.of(context).iapPageFeatureSyncDesc,
@@ -71,11 +66,6 @@ class IAPPage extends ConsumerWidget {
         'icon': Icons.color_lens,
         'title': L10n.of(context).iapPageFeatureCustom,
         'desc': L10n.of(context).iapPageFeatureCustomDesc,
-      },
-      {
-        'icon': Icons.note,
-        'title': L10n.of(context).iapPageFeatureNote,
-        'desc': L10n.of(context).iapPageFeatureNoteDesc,
       },
       {
         'icon': Icons.more_horiz,
